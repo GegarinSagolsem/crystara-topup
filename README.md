@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crystara: game top-up storefront
 
-## Getting Started
+A white-label store for selling in-game currency (diamonds, UC, crystals) with **UPI payments through Razorpay**, **no customer accounts** (email one-time codes instead), and a **hidden, 2FA-protected admin console** for managing games, packs, banners, events, orders and staff.
 
-First, run the development server:
+Built with Next.js 16, React 19, Tailwind CSS 4, Drizzle ORM and Postgres, with GSAP, Lenis and Motion for animation.
+
+## Features
+
+**Storefront**
+- Cinematic home page: hero with scroll-scatter crystal, velocity marquee, banner carousel, pinned horizontal games rail, how-it-works, live events, FAQ
+- Per-game checkout: the fields each game needs (Player ID, Zone ID, UID + server…), animated pack picker, email OTP and UPI payment
+- Order tracking with order code + email OTP (no login)
+- Optional synthesized sound effects (off by default; respects reduced motion)
+- Policy pages (terms, privacy, refunds) and a contact page, which Razorpay activation requires
+
+**Admin console** at a secret URL
+- Email + password + **TOTP 2-step verification** (Google Authenticator / Authy)
+- Owner and Staff roles; staff can only fulfil orders
+- Orders queue: copy the player ID, mark processing/delivered/refunded; the customer is emailed automatically
+- Games & packs editor with a custom-field builder, banners and events with scheduling, white-label site settings (name, logo, colours, contacts, policies, maintenance mode), staff management and an audit log
+
+**Security**: see [docs/SECURITY.md](docs/SECURITY.md).
+
+## Quick start (local, zero external services)
 
 ```bash
+npm install
+cp .env.example .env.local     # then set ADMIN_PATH, SESSION_SECRET, ENCRYPTION_KEY, DEMO_MODE=true
+npm run setup                  # migrate + seed demo catalogue (embedded Postgres in ./.data)
+npm run admin:create -- --email you@example.com --name "Your Name"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Store: http://localhost:3000
+- Admin: `http://localhost:3000/<ADMIN_PATH>`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Without Razorpay or Resend keys, the store runs in **demo mode**: a simulated UPI sheet, and OTP codes shown on screen.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> The embedded database is single-process. Stop `npm run dev` before running `db:*` or `admin:create` scripts.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `start` | Production build / serve |
+| `npm run setup` | Migrate + seed |
+| `npm run db:generate` | Create a migration after editing `src/db/schema.ts` |
+| `npm run admin:create -- --email … --name … [--role owner\|staff]` | Create or reset an admin (prints password + 2FA QR once) |
+| `npm run test` | Unit tests (Vitest) |
+| `npx playwright test` | End-to-end tests (needs `DEMO_MODE=true`, no payment/email keys) |
+| `npm run lint` / `typecheck` | Static checks |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See **[docs/BUYER_SETUP.md](docs/BUYER_SETUP.md)** for a step-by-step guide to going live on Vercel with Neon, Razorpay, Resend and Vercel Blob.
 
-## Deploy on Vercel
+## Project map
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/(store)/         storefront pages
+src/app/sys-console/     admin console (served only at /<ADMIN_PATH>)
+src/app/api/             OTP, checkout, payment verify, webhook, tracking
+src/proxy.ts             CSP nonce, secret admin path, 404 cloaking
+src/lib/                 auth, crypto, orders, payments, rate limiting, email
+src/db/schema.ts         database schema (Drizzle)
+scripts/                 migrate, seed, create-admin
+e2e/                     Playwright tests
+```
