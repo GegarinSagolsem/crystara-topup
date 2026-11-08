@@ -17,12 +17,12 @@
 
 ## Deliberately absent
 - No three-icon feature grid and no testimonial carousel.
-- No stock photos. Game cards, banners and events use each game's **official store artwork** (owner's request); the hero uses a hand-built SVG gold coin.
+- No stock photos. Game cards, banners and events use each game's **official store artwork** (owner's request); the hero keeps the generated crystal; the scrollbar is a hand-built SVG gold coin.
 - SFX are **on by default** (owner's request) but only start after the visitor's first click or tap (browser policy). Visitors can mute them with the SFX toggle, and the choice is remembered.
 
 ## Home page order
-1. **Hero**: asymmetric. Huge headline at left ("Top up. / Instantly."), a large 3D gold coin on the right, and one CTA ("Choose your game").
-   - **Scroll coin**: on scroll, the hero coin flips and flies into the right edge, where it becomes the scrollbar thumb on a gold rail (drag it to scroll). Scrolling also releases flipping coins that fall with gravity. Reduced-motion users get a static thumb with no falling coins.
+1. **Hero**: asymmetric. Huge headline at left ("Top up. / Instantly."), a crystal cluster on the right that blows apart into shards as you scroll, and one CTA ("Choose your game").
+   - **Scroll coin**: when you start scrolling, a 3D gold coin pops onto a gold rail at the right edge and becomes the scrollbar thumb. It spins as you scroll, and you can drag it to scroll. Reduced-motion users get a static coin.
 2. **Announcement / banner rail**: admin-managed banners.
 3. **Games**: a pinned horizontal-scroll rail of tall poster cards on desktop, a 2-column grid on mobile.
 4. **How it works**: 3 steps with large mono numerals on a single hairline rule.

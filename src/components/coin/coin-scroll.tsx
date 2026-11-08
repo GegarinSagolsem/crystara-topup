@@ -3,14 +3,13 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useSfx } from "@/components/sfx/sfx";
-import { Coin3D, CoinFace } from "./coin";
+import { Coin3D } from "./coin";
 
 /**
  * The scroll coin:
  *  - On the home page it starts big in the hero ([data-coin-anchor]) and, as
  *    you scroll, flips and flies into the right edge where it becomes the
  *    scrollbar thumb. On other pages it pops in on the first scroll.
- *  - Scrolling showers flipping gold coins that fall with gravity.
  *  - On mouse devices the docked coin can be dragged to scroll.
  * Everything is driven by transforms in one rAF loop (no React re-renders).
  */
@@ -19,7 +18,6 @@ const BASE = 200; // px size Coin3D is rendered at; scaled per frame
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 declare global {
   interface Window {
@@ -31,8 +29,6 @@ export function CoinScroll() {
   const coinRef = useRef<HTMLDivElement>(null);
   const spinRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const rainRef = useRef<HTMLDivElement>(null);
-  const templateRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const { play } = useSfx();
   const playRef = useRef(play);
@@ -44,8 +40,6 @@ export function CoinScroll() {
     const coin = coinRef.current!;
     const spinner = spinRef.current!;
     const rail = railRef.current!;
-    const rain = rainRef.current!;
-    const template = templateRef.current!.firstElementChild as SVGElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -53,9 +47,6 @@ export function CoinScroll() {
     let lastY = window.scrollY;
     let lastT = performance.now();
     let spin = 0;
-    let acc = 0;
-    let alive = 0;
-    let lastClink = 0;
     let wasDocked = false;
     let dragging = false;
     let anchor = document.querySelector<HTMLElement>("[data-coin-anchor]");
@@ -69,43 +60,6 @@ export function CoinScroll() {
       const bottom = 20;
       const right = small ? 3 : 12;
       return { vh, vw, small, size, top, bottom, right, x: vw - right - size, range: vh - top - bottom - size };
-    };
-
-    const spawn = (vh: number, vw: number, small: boolean) => {
-      if (alive >= (small ? 7 : 16)) return;
-      alive++;
-      const el = document.createElement("div");
-      const size = rand(small ? 14 : 18, small ? 24 : 34);
-      el.className = "coin-drop";
-      el.style.width = el.style.height = `${size}px`;
-      el.appendChild(template.cloneNode(true));
-      rain.appendChild(el);
-      const x = rand(0.03, 0.97) * vw;
-      const drift = rand(-90, 90);
-      const r0 = rand(-40, 40);
-      const flips = Math.round(rand(2, 5));
-      const tilt = rand(-35, 35);
-      const anim = el.animate(
-        [
-          { transform: `translate3d(${x}px,-50px,0) rotateX(${tilt}deg) rotateY(0deg) rotateZ(${r0}deg)`, opacity: 0 },
-          { opacity: 1, offset: 0.06 },
-          { opacity: 1, offset: 0.82 },
-          {
-            transform: `translate3d(${x + drift}px,${vh + 60}px,0) rotateX(${tilt * -1}deg) rotateY(${flips * 360}deg) rotateZ(${r0 + rand(-90, 90)}deg)`,
-            opacity: 0,
-          },
-        ],
-        { duration: rand(1500, 2600), easing: "cubic-bezier(.45,0,.9,.6)" },
-      );
-      anim.onfinish = () => {
-        el.remove();
-        alive--;
-      };
-      const now = performance.now();
-      if (now - lastClink > 170) {
-        lastClink = now;
-        playRef.current("coin");
-      }
     };
 
     const frame = (now: number) => {
@@ -160,14 +114,6 @@ export function CoinScroll() {
       if (docked && !wasDocked && y > 10) playRef.current("dock");
       wasDocked = docked;
 
-      if (!reduce && dy !== 0 && !dragging) {
-        acc += Math.abs(dy);
-        const every = L.small ? 160 : 110;
-        while (acc > every) {
-          acc -= every;
-          spawn(L.vh, L.vw, L.small);
-        }
-      }
       lastY = y;
       raf = requestAnimationFrame(frame);
     };
@@ -207,19 +153,11 @@ export function CoinScroll() {
       coin.removeEventListener("pointermove", onMove);
       coin.removeEventListener("pointerup", onUp);
       coin.removeEventListener("pointercancel", onUp);
-      rain.replaceChildren();
     };
   }, [pathname]);
 
   return (
     <>
-      {/* Template for falling coins. Kept rendered (off-screen, not display:none) so cloned SVGs can use its gradients. */}
-      <div ref={templateRef} aria-hidden className="pointer-events-none fixed -left-[200px] top-0 size-px overflow-hidden opacity-0">
-        <CoinFace className="size-full" />
-      </div>
-
-      <div ref={rainRef} aria-hidden className="pointer-events-none fixed inset-0 z-[45] overflow-hidden [perspective:700px]" />
-
       <div ref={railRef} data-coin-rail aria-hidden className="coin-rail pointer-events-none fixed z-[46] w-[2px] opacity-0" />
 
       <div
