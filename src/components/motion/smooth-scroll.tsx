@@ -13,6 +13,7 @@ export function SmoothScroll() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: { offset: -80 } });
     lenis.on("scroll", ScrollTrigger.update);
+    window.__lenis = lenis; // used by the scroll coin's drag-to-scroll
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -26,6 +27,7 @@ export function SmoothScroll() {
       window.removeEventListener("scroll-lock", stop);
       window.removeEventListener("scroll-unlock", start);
       lenis.destroy();
+      window.__lenis = undefined;
     };
   }, []);
   return null;

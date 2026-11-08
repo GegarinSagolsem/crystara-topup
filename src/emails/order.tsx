@@ -23,7 +23,7 @@ export type OrderEmailKind = keyof typeof HEADLINES;
 function Line({ label, value }: { label: string; value: string }) {
   return (
     <Row>
-      <Column style={{ color: "#8b8ba7", fontSize: 13, padding: "6px 0" }}>{label}</Column>
+      <Column style={{ color: "#a99f8b", fontSize: 13, padding: "6px 0" }}>{label}</Column>
       <Column style={{ color: "#fff", fontSize: 13, padding: "6px 0", textAlign: "right" }}>{value}</Column>
     </Row>
   );
@@ -36,7 +36,7 @@ export function OrderEmail({ brand, kind, order, trackUrl, note }: { brand: Emai
       <Heading as="h1" style={{ color: "#fff", fontSize: 22, margin: "8px 0 4px" }}>{h.title}</Heading>
       <Text style={text}>{h.body}</Text>
       {note ? <Text style={{ ...text, color: "#fff" }}>Note from the team: {note}</Text> : null}
-      <Section style={{ background: "#0b0b12", border: "1px solid #24243a", borderRadius: 12, padding: "14px 18px", margin: "16px 0" }}>
+      <Section style={{ background: "#0a0907", border: "1px solid #2a2419", borderRadius: 12, padding: "14px 18px", margin: "16px 0" }}>
         <Line label="Order" value={order.code} />
         <Line label="Game" value={order.gameName} />
         <Line label="Pack" value={order.packageName} />
@@ -46,11 +46,11 @@ export function OrderEmail({ brand, kind, order, trackUrl, note }: { brand: Emai
         <Line label="Date" value={order.date} />
         {order.paymentId ? <Line label="Payment ID" value={order.paymentId} /> : null}
         <Row>
-          <Column style={{ color: "#fff", fontSize: 15, fontWeight: 700, paddingTop: 10, borderTop: "1px solid #24243a" }}>Total paid</Column>
-          <Column style={{ color: "#fff", fontSize: 15, fontWeight: 700, paddingTop: 10, borderTop: "1px solid #24243a", textAlign: "right" }}>{order.amount}</Column>
+          <Column style={{ color: "#fff", fontSize: 15, fontWeight: 700, paddingTop: 10, borderTop: "1px solid #2a2419" }}>Total paid</Column>
+          <Column style={{ color: "#fff", fontSize: 15, fontWeight: 700, paddingTop: 10, borderTop: "1px solid #2a2419", textAlign: "right" }}>{order.amount}</Column>
         </Row>
       </Section>
-      <Button href={trackUrl} style={{ background: brand.accent, color: "#fff", borderRadius: 10, padding: "12px 20px", fontSize: 14, fontWeight: 600 }}>
+      <Button href={trackUrl} style={{ background: brand.accent, color: "#0a0907", borderRadius: 10, padding: "12px 20px", fontSize: 14, fontWeight: 600 }}>
         Track this order
       </Button>
       <Text style={{ ...muted, marginTop: 16 }}>Keep this email as your receipt.</Text>

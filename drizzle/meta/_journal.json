@@ -15,6 +15,13 @@
       "when": 1794157404251,
       "tag": "0001_demo_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794163375183,
+      "tag": "0002_gold_theme",
+      "breakpoints": true
     }
   ]
 }

@@ -7,10 +7,10 @@ Built with Next.js 16, React 19, Tailwind CSS 4, Drizzle ORM and Postgres, with 
 ## Features
 
 **Storefront**
-- Cinematic home page: hero with scroll-scatter crystal, velocity marquee, banner carousel, pinned horizontal games rail, how-it-works, live events, FAQ
+- Cinematic black-and-gold home page: a 3D gold coin that flies into the scrollbar and becomes a draggable thumb, flipping coins that fall as you scroll, velocity marquee, banner carousel, pinned horizontal games rail, how-it-works, live events, FAQ
 - Per-game checkout: the fields each game needs (Player ID, Zone ID, UID + server…), animated pack picker, email OTP and UPI payment
 - Order tracking with order code + email OTP (no login)
-- Optional synthesized sound effects (off by default; respects reduced motion)
+- Synthesized sound effects, including coin clinks: on by default, start after the first tap, can be muted, and respect reduced motion
 - Policy pages (terms, privacy, refunds) and a contact page, which Razorpay activation requires
 
 **Admin console** at a secret URL

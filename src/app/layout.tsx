@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${s.brandName} — ${s.tagline}`, template: `%s · ${s.brandName}` },
     description: s.tagline,
     applicationName: s.brandName,
-    openGraph: { title: s.brandName, description: s.tagline, type: "website", images: ["/images/banners/gems.webp"] },
+    openGraph: { title: s.brandName, description: s.tagline, type: "website", images: ["/images/banners/mobile-legends-wide.webp"] },
     icons: { icon: "/icon.svg" },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#07070c",
+  themeColor: "#0a0907",
   colorScheme: "dark",
 };
 
@@ -32,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Reading headers makes every page dynamic, which the per-request CSP nonce requires.
   await headers();
   const s = await getSettings();
-  const theme = `:root{--brand-accent:${hex(s.accentColor, "#7c5cff")};--brand-accent-2:${hex(s.accentColor2, "#22d3ee")}}`;
+  const theme = `:root{--brand-accent:${hex(s.accentColor, "#f5b301")};--brand-accent-2:${hex(s.accentColor2, "#ffe29a")}}`;
 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>

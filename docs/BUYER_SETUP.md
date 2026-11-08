@@ -65,4 +65,5 @@ Create a Cloudflare Turnstile widget and set `TURNSTILE_SITE_KEY` and `TURNSTILE
 Set `DEMO_MODE=true` and leave the Razorpay and Resend keys empty. Run `npm run db:seed` against the demo database. This creates a read-only **demo admin** (`demo@crystara.demo` / `Demo-Store-2026!`) whose 2FA code can be filled from the login screen. It can change order statuses but nothing else. **Never enable demo mode on a real store.**
 
 ### Legal note
-Some game publishers restrict the resale of in-game currency. Check the terms for each game you list, and only use artwork and logos you are licensed to use.
+- The demo catalogue uses each game's **official store artwork** (`public/images/games`, `public/images/banners`). That artwork and the game names are trademarks and copyright of their publishers (Moonton, Garena, Krafton, HoYoverse). Using them in a commercial store is your responsibility: get permission, use official partner or reseller assets, or replace them from **Admin → Games & packs**.
+- Some publishers restrict the resale of in-game currency. Check the terms for each game you list.

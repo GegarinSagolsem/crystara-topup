@@ -10,7 +10,7 @@ export const emailSchema = z
 
 export const otpCodeSchema = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code.");
 
-export const hexColor = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #7c5cff");
+export const hexColor = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #f5b301");
 
 /** Only https URLs or site-relative paths — blocks javascript:, data:, etc. */
 export const safeUrl = z

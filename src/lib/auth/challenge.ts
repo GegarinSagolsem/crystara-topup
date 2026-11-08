@@ -40,7 +40,7 @@ export async function getEnrollment(): Promise<{ qr: string; secret: string } | 
     await db.update(admins).set({ totpSecretEnc: encrypt(secret) }).where(eq(admins.id, admin.id));
   }
   const s = await getSettings();
-  const qr = await QRCode.toDataURL(otpauthUri(secret, admin.email, `${s.brandName} Admin`), { margin: 1, width: 220, color: { dark: "#07070c", light: "#ffffff" } });
+  const qr = await QRCode.toDataURL(otpauthUri(secret, admin.email, `${s.brandName} Admin`), { margin: 1, width: 220, color: { dark: "#0a0907", light: "#ffffff" } });
   return { qr, secret };
 }
 

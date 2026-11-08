@@ -27,7 +27,6 @@ const CATALOGUE: {
   tagline: string;
   currencyName: string;
   coverUrl: string;
-  accentColor: string;
   fields: GameField[];
   instructions: string;
   featured: boolean;
@@ -39,8 +38,7 @@ const CATALOGUE: {
     publisher: "Moonton",
     tagline: "Diamonds for skins, heroes & passes",
     currencyName: "Diamonds",
-    coverUrl: "/images/games/moba.webp",
-    accentColor: "#7c5cff",
+    coverUrl: "/images/games/mobile-legends.webp",
     featured: true,
     fields: [
       { key: "player_id", label: "Player ID", placeholder: "e.g. 123456789", pattern: "\\d{5,12}" },
@@ -65,8 +63,7 @@ const CATALOGUE: {
     publisher: "Garena",
     tagline: "Diamonds, memberships & elite passes",
     currencyName: "Diamonds",
-    coverUrl: "/images/games/battle-royale.webp",
-    accentColor: "#ff7a1a",
+    coverUrl: "/images/games/free-fire.webp",
     featured: true,
     fields: [{ key: "player_id", label: "Player ID", placeholder: "e.g. 1234567890", pattern: "\\d{6,12}" }],
     instructions: "Tap your avatar in the top-left of the lobby. Your Player ID is under your nickname.",
@@ -86,8 +83,7 @@ const CATALOGUE: {
     publisher: "Krafton",
     tagline: "UC for Royale Pass, crates & outfits",
     currencyName: "UC",
-    coverUrl: "/images/games/tactical.webp",
-    accentColor: "#f5c84c",
+    coverUrl: "/images/games/bgmi.webp",
     featured: true,
     fields: [{ key: "character_id", label: "Character ID", placeholder: "e.g. 5123456789", pattern: "\\d{8,12}" }],
     instructions: "Open your profile from the lobby. Your Character ID is shown under your name — tap to copy.",
@@ -106,8 +102,7 @@ const CATALOGUE: {
     publisher: "HoYoverse",
     tagline: "Genesis Crystals & Welkin Moon",
     currencyName: "Genesis Crystals",
-    coverUrl: "/images/games/fantasy.webp",
-    accentColor: "#22d3ee",
+    coverUrl: "/images/games/genshin-impact.webp",
     featured: true,
     fields: [
       { key: "uid", label: "UID", placeholder: "e.g. 812345678", pattern: "\\d{9,10}" },
@@ -125,6 +120,78 @@ const CATALOGUE: {
     ],
   },
 ];
+
+type Db = Awaited<ReturnType<typeof getDb>>;
+
+/** Home banners + live events (dates relative to now so the demo never looks stale). */
+async function seedPromos(db: Db, ids: Record<string, string>) {
+  await db.insert(banners).values([
+    {
+      title: "Double the shine this weekend",
+      subtitle: "Bonus diamonds on every Mobile Legends pack over ₹200.",
+      imageUrl: "/images/banners/mobile-legends-wide.webp",
+      ctaLabel: "Top up MLBB",
+      ctaHref: "/g/mobile-legends",
+      gameId: ids["mobile-legends"],
+      placement: "home",
+      sortOrder: 0,
+    },
+    {
+      title: "Night market: Genshin Crystals",
+      subtitle: "Welkin Moon at its lowest price of the season.",
+      imageUrl: "/images/banners/genshin-impact-wide.webp",
+      ctaLabel: "See offers",
+      ctaHref: "/g/genshin-impact",
+      gameId: ids["genshin-impact"],
+      placement: "home",
+      sortOrder: 1,
+    },
+  ]);
+
+  const now = Date.now();
+  const day = 86_400_000;
+  await db.insert(events).values([
+    {
+      title: "Loot Week",
+      summary: "Every order this week enters a draw for a 5,000 Diamond chest.",
+      body: "Place any order between now and Sunday to get one entry per ₹100 spent. Winners are announced on our Instagram.",
+      imageUrl: "/images/events/treasure.webp",
+      startsAt: new Date(now - day),
+      endsAt: new Date(now + 6 * day),
+      sortOrder: 0,
+    },
+    {
+      title: "Free Fire Booyah Day",
+      summary: "+10% bonus diamonds on all Free Fire packs, today only.",
+      imageUrl: "/images/banners/free-fire-wide.webp",
+      gameId: ids["free-fire"],
+      startsAt: new Date(now - day),
+      endsAt: new Date(now + 2 * day),
+      sortOrder: 1,
+    },
+  ]);
+}
+
+/**
+ * Demo deployments only: keep the demo in sync with the template on every deploy —
+ * gold theme, official game art, fresh banners/events. Orders and prices are untouched.
+ */
+async function syncDemo(db: Db) {
+  await db.update(siteSettings).set({ accentColor: "#f5b301", accentColor2: "#ffe29a" }).where(eq(siteSettings.id, 1));
+  const ids: Record<string, string> = {};
+  for (const g of CATALOGUE) {
+    const [row] = await db
+      .update(games)
+      .set({ coverUrl: g.coverUrl, iconUrl: `/images/games/${g.slug}-icon.webp`, accentColor: null })
+      .where(eq(games.slug, g.slug))
+      .returning({ id: games.id });
+    if (row) ids[g.slug] = row.id;
+  }
+  await db.delete(banners);
+  await db.delete(events);
+  await seedPromos(db, ids);
+  console.log("↻ demo theme, game art, banners and events synced");
+}
 
 async function main() {
   // Used by `vercel-build`: seed automatically only on demo deployments, never on a real store.
@@ -156,6 +223,7 @@ async function main() {
   const existing = await db.select({ id: games.id }).from(games).limit(1);
   if (existing.length && !reset) {
     console.log("• catalogue already seeded (use --reset to wipe)");
+    if (process.env.DEMO_MODE === "true") await syncDemo(db);
   } else {
     const ids: Record<string, string> = {};
     for (const [i, g] of CATALOGUE.entries()) {
@@ -169,8 +237,7 @@ async function main() {
           description: `Top up ${g.currencyName} for ${g.name} in minutes. Pay with any UPI app and get an email receipt instantly.`,
           currencyName: g.currencyName,
           coverUrl: g.coverUrl,
-          iconUrl: g.coverUrl,
-          accentColor: g.accentColor,
+          iconUrl: `/images/games/${g.slug}-icon.webp`,
           inputFields: g.fields,
           instructions: g.instructions,
           isFeatured: g.featured,
@@ -192,51 +259,7 @@ async function main() {
       );
     }
 
-    await db.insert(banners).values([
-      {
-        title: "Double the shine this weekend",
-        subtitle: "Bonus diamonds on every Mobile Legends pack over ₹200.",
-        imageUrl: "/images/banners/gems.webp",
-        ctaLabel: "Top up MLBB",
-        ctaHref: "/g/mobile-legends",
-        gameId: ids["mobile-legends"],
-        placement: "home",
-        sortOrder: 0,
-      },
-      {
-        title: "Night market: Genshin Crystals",
-        subtitle: "Welkin Moon at its lowest price of the season.",
-        imageUrl: "/images/banners/neon-city.webp",
-        ctaLabel: "See offers",
-        ctaHref: "/g/genshin-impact",
-        gameId: ids["genshin-impact"],
-        placement: "home",
-        sortOrder: 1,
-      },
-    ]);
-
-    const now = Date.now();
-    const day = 86_400_000;
-    await db.insert(events).values([
-      {
-        title: "Loot Week",
-        summary: "Every order this week enters a draw for a 5,000 Diamond chest.",
-        body: "Place any order between now and Sunday to get one entry per ₹100 spent. Winners are announced on our Instagram.",
-        imageUrl: "/images/events/treasure.webp",
-        startsAt: new Date(now - day),
-        endsAt: new Date(now + 6 * day),
-        sortOrder: 0,
-      },
-      {
-        title: "Free Fire Booyah Day",
-        summary: "+10% bonus diamonds on all Free Fire packs, today only.",
-        imageUrl: "/images/games/battle-royale.webp",
-        gameId: ids["free-fire"],
-        startsAt: new Date(now - day),
-        endsAt: new Date(now + 2 * day),
-        sortOrder: 1,
-      },
-    ]);
+    await seedPromos(db, ids);
     console.log(`✓ seeded ${CATALOGUE.length} games, banners and events`);
   }
 

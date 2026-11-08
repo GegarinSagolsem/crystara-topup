@@ -1,3 +1,4 @@
+import { CoinScroll } from "@/components/coin/coin-scroll";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { SfxProvider } from "@/components/sfx/sfx";
 import { Footer } from "@/components/store/footer";
@@ -22,6 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <SfxProvider>
       <SmoothScroll />
+      <CoinScroll />
       <Header brandName={s.brandName} logoUrl={s.logoUrl} announcement={s.announcement} />
       <main id="main">{children}</main>
       <Footer s={s} />

@@ -117,7 +117,7 @@ export function TopupForm({
 
     try {
       const Razorpay = await loadRazorpay();
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--brand-accent").trim() || "#7c5cff";
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--brand-accent").trim() || "#f5b301";
       const rzp = new Razorpay({
         key: res.keyId,
         order_id: res.providerOrderId,
@@ -127,7 +127,7 @@ export function TopupForm({
         description: res.description,
         prefill: { email: res.email },
         notes: { order_code: res.code },
-        theme: { color: accent, backdrop_color: "#07070cdd" },
+        theme: { color: accent, backdrop_color: "#0a0907dd" },
         retry: { enabled: true, max_count: 3 },
         modal: {
           confirm_close: true,
@@ -295,7 +295,7 @@ export function TopupForm({
               data-sfx="click"
               className={clsx(
                 "clip-corner group relative inline-flex h-13 shrink-0 items-center gap-2 overflow-hidden px-6 text-[15px] font-semibold transition-all sm:px-8",
-                ready ? "bg-accent text-white" : "bg-surface-3 text-muted",
+                ready ? "bg-accent text-ink" : "bg-surface-3 text-muted",
                 "disabled:cursor-not-allowed disabled:opacity-60",
               )}
               style={{ ["--cut" as string]: "10px" }}
@@ -406,7 +406,7 @@ function PackCard({ pack, currency, selected, onSelect }: { pack: Pack; currency
         <span
           className={clsx(
             "grid size-5 place-items-center rounded-full border transition-colors",
-            selected ? "border-accent bg-accent text-white" : "border-line-strong text-transparent",
+            selected ? "border-accent bg-accent text-ink" : "border-line-strong text-transparent",
           )}
           aria-hidden
         >
@@ -525,7 +525,7 @@ function MockPaySheet({ order, onApprove, onCancel }: { order: CheckoutOk; onApp
             setBusy(true);
             await onApprove();
           }}
-          className="inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-white"
+          className="inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-ink"
         >
           {busy ? <Spinner /> : null}
           {busy ? "Confirming…" : `Approve in ${app}`}

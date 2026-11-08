@@ -6,7 +6,7 @@
 | **Audience** | Indian mobile gamers, 16–30, mostly on phones, often on mid-range Android over 4G. They want it fast and they need to trust it with money. |
 | **Feeling** | **Premium · Charged · Trustworthy.** "Premium" means restraint: few colours, hairline structure and big confident type. "Charged" comes from motion, glow and crystal imagery. "Trustworthy" shows up as clear prices, a clear status and a calm checkout. |
 | **Placeholder brand** | **Crystara**, with a faceted-gem wordmark. Name, logo and both accent colours can be changed in Admin → Settings. |
-| **Brand assets** | None supplied. Palette: ink `#07070c`, surface `#0f0f17`, hairline `#1f1f2e`, text `#ededf5`, muted `#8b8ba7`, accent `#7c5cff` (violet) and accent-2 `#22d3ee` (cyan, used sparingly). |
+| **Brand assets** | None supplied. Palette (v2, black & gold, replacing the earlier violet at the owner's request): ink `#0a0907`, surface `#12100c`, hairline `#2a2419`, text `#f7f2e7`, muted `#aba08b`, accent gold `#f5b301`, accent-2 pale gold `#ffe29a`. Text on gold is always dark (`#0a0907`). |
 | **Type** | Display: **Unbounded** (wide, geometric, futuristic). UI/body: **Geist**. Numbers, codes and prices: **Geist Mono**. Hero headlines are around 6× the body size, giving strong contrast. |
 
 ## References (what was taken from each, translated rather than copied)
@@ -17,11 +17,12 @@
 
 ## Deliberately absent
 - No three-icon feature grid and no testimonial carousel.
-- No stock photos and no official game art (licensing). Imagery is original and generated: crystals, neon terrain and abstract energy.
-- No autoplaying sound. SFX are opt-in through a sound toggle.
+- No stock photos. Game cards, banners and events use each game's **official store artwork** (owner's request); the hero uses a hand-built SVG gold coin.
+- SFX are **on by default** (owner's request) but only start after the visitor's first click or tap (browser policy). Visitors can mute them with the SFX toggle, and the choice is remembered.
 
 ## Home page order
-1. **Hero**: asymmetric. Huge headline at left ("Top up. / Instantly."), a crystal cluster on the right that parallaxes and scatters on scroll, and one CTA ("Choose your game").
+1. **Hero**: asymmetric. Huge headline at left ("Top up. / Instantly."), a large 3D gold coin on the right, and one CTA ("Choose your game").
+   - **Scroll coin**: on scroll, the hero coin flips and flies into the right edge, where it becomes the scrollbar thumb on a gold rail (drag it to scroll). Scrolling also releases flipping coins that fall with gravity. Reduced-motion users get a static thumb with no falling coins.
 2. **Announcement / banner rail**: admin-managed banners.
 3. **Games**: a pinned horizontal-scroll rail of tall poster cards on desktop, a 2-column grid on mobile.
 4. **How it works**: 3 steps with large mono numerals on a single hairline rule.

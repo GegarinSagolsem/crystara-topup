@@ -71,7 +71,7 @@ export function GameForm({ game }: { game?: Game }) {
           <ImageField name="coverUrl" label="Cover / poster (3:4)" defaultValue={game?.coverUrl} upload={uploadImage} aspect="aspect-[3/4]" />
           <div className="space-y-4">
             <Field label="Accent colour" name="accentColor" hint="Optional — tints the game page.">
-              <Input name="accentColor" defaultValue={game?.accentColor ?? ""} placeholder="#7c5cff" />
+              <Input name="accentColor" defaultValue={game?.accentColor ?? ""} placeholder="#f5b301" />
             </Field>
             <Field label="Sort order" name="sortOrder" hint="Lower shows first.">
               <Input name="sortOrder" type="number" min={0} defaultValue={game?.sortOrder ?? 0} />

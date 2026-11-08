@@ -4,13 +4,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 /**
  * Tiny synthesized sound-effects engine (Web Audio, no audio files, no licensing).
- * Off by default; the choice is remembered per browser.
+ * On by default (browsers only allow audio after the first click/tap/key);
+ * the visitor's choice is remembered per browser.
  *
  * Declarative use: add data-sfx="hover" | "select" | "click" | "whoosh" to any element.
  * Imperative use: const { play } = useSfx(); play("success").
  */
 
-export type SfxName = "hover" | "click" | "select" | "success" | "error" | "whoosh" | "open";
+export type SfxName = "hover" | "click" | "select" | "success" | "error" | "whoosh" | "open" | "coin" | "dock";
 
 type Ctx = { enabled: boolean; toggle: () => void; play: (name: SfxName) => void };
 const SfxContext = createContext<Ctx>({ enabled: false, toggle: () => {}, play: () => {} });
@@ -20,9 +21,9 @@ const STORAGE_KEY = "sfx-enabled";
 
 function readPref(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "1";
+    return localStorage.getItem(STORAGE_KEY) !== "0"; // default ON
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -78,9 +79,10 @@ class Engine {
     src.start(start);
   }
 
+  /** Sounds only play once the context is running — never queue them while browsers block audio. */
   play(name: SfxName) {
-    const ctx = this.ensure();
-    if (!ctx) return;
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== "running") return;
     const t = ctx.currentTime + 0.005;
     switch (name) {
       case "hover":
@@ -104,6 +106,18 @@ class Engine {
         [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, t + i * 0.075, 0.32, "sine", 0.07));
         this.tone(2093 * 1.5, t + 0.3, 0.5, "triangle", 0.02);
         break;
+      case "coin": {
+        const p = 0.92 + Math.random() * 0.16;
+        this.tone(2637 * p, t, 0.09, "sine", 0.035);
+        this.tone(3951 * p, t + 0.012, 0.16, "sine", 0.025);
+        this.tone(5274 * p, t + 0.02, 0.07, "triangle", 0.01);
+        break;
+      }
+      case "dock":
+        this.tone(1568, t, 0.12, "sine", 0.05);
+        this.tone(2093, t + 0.06, 0.18, "sine", 0.045);
+        this.tone(3136, t + 0.12, 0.3, "sine", 0.03);
+        break;
       case "error":
         this.tone(320, t, 0.12, "square", 0.03, 220);
         this.tone(240, t + 0.11, 0.16, "square", 0.03, 160);
@@ -113,9 +127,9 @@ class Engine {
 }
 
 export function SfxProvider({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const engine = useRef<Engine | null>(null);
-  const enabledRef = useRef(false);
+  const enabledRef = useRef(true);
 
   useEffect(() => {
     const pref = readPref();
@@ -124,11 +138,28 @@ export function SfxProvider({ children }: { children: React.ReactNode }) {
     setEnabled(pref);
   }, []);
 
+  // Browsers require a user gesture before audio can start: unlock on the first one.
+  useEffect(() => {
+    const unlock = () => {
+      if (!enabledRef.current) return;
+      engine.current ??= new Engine();
+      engine.current.ensure();
+    };
+    const opts = { capture: true, passive: true } as const;
+    window.addEventListener("pointerdown", unlock, opts);
+    window.addEventListener("keydown", unlock, opts);
+    window.addEventListener("touchend", unlock, opts);
+    return () => {
+      window.removeEventListener("pointerdown", unlock, opts);
+      window.removeEventListener("keydown", unlock, opts);
+      window.removeEventListener("touchend", unlock, opts);
+    };
+  }, []);
+
   const play = useCallback((name: SfxName) => {
     if (!enabledRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches && name === "hover") return;
-    engine.current ??= new Engine();
-    engine.current.play(name);
+    engine.current?.play(name);
   }, []);
 
   const toggle = useCallback(() => {
@@ -142,7 +173,8 @@ export function SfxProvider({ children }: { children: React.ReactNode }) {
     }
     if (next) {
       engine.current ??= new Engine();
-      engine.current.play("select");
+      engine.current.ensure();
+      setTimeout(() => engine.current?.play("select"), 30);
     }
   }, []);
 

@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,25 +10,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// Shards that fly outward as the hero scrolls away. [x%, y%, size, rotate, dx, dy]
-const SHARDS: [number, number, number, number, number, number][] = [
-  [18, 22, 34, -20, -260, -160],
-  [78, 18, 22, 35, 240, -200],
-  [86, 62, 40, 12, 300, 120],
-  [12, 70, 26, -40, -280, 160],
-  [55, 8, 18, 60, 60, -260],
-  [40, 88, 30, -10, -80, 240],
-];
-
 export function Hero({ gameCount }: { gameCount: number }) {
   const root = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
 
-  // Mouse parallax on the crystal
+  // Mouse parallax on the glow
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), { stiffness: 120, damping: 20 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 20 });
   const gx = useSpring(useTransform(mx, [-0.5, 0.5], [-40, 40]), { stiffness: 60, damping: 20 });
   const gy = useSpring(useTransform(my, [-0.5, 0.5], [-30, 30]), { stiffness: 60, damping: 20 });
 
@@ -39,12 +26,9 @@ export function Hero({ gameCount }: { gameCount: number }) {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
       });
-      tl.to("[data-crystal]", { scale: 1.35, rotate: 18, yPercent: 18, opacity: 0.15, ease: "none" }, 0)
-        .to("[data-hero-copy]", { yPercent: -30, opacity: 0, ease: "none" }, 0)
+      tl.to("[data-hero-copy]", { yPercent: -30, opacity: 0, ease: "none" }, 0)
+        .to("[data-coin-stage]", { scale: 0.6, opacity: 0, ease: "none" }, 0)
         .to("[data-glow]", { scale: 1.6, opacity: 0, ease: "none" }, 0);
-      gsap.utils.toArray<HTMLElement>("[data-shard]").forEach((el) => {
-        tl.to(el, { x: Number(el.dataset.dx), y: Number(el.dataset.dy), rotate: "+=120", opacity: 0, ease: "none" }, 0);
-      });
     }, root);
     return () => ctx.revert();
   }, [reduce]);
@@ -117,7 +101,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             <Link
               href="#games"
               data-sfx="whoosh"
-              className="clip-corner group relative inline-flex h-13 items-center gap-3 overflow-hidden bg-accent px-7 text-[15px] font-semibold text-white"
+              className="clip-corner group relative inline-flex h-13 items-center gap-3 overflow-hidden bg-accent px-7 text-[15px] font-semibold text-ink"
             >
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden />
               Choose your game
@@ -152,43 +136,27 @@ export function Hero({ gameCount }: { gameCount: number }) {
           </motion.dl>
         </div>
 
-        {/* Crystal */}
-        <div className="relative mx-auto aspect-square w-full max-w-[520px] [perspective:1200px] lg:absolute lg:right-[-6%] lg:top-1/2 lg:z-0 lg:w-[min(52vw,760px)] lg:max-w-none lg:-translate-y-1/2">
+        {/* Coin stage: the fixed scroll-coin sits on [data-coin-anchor] until you scroll */}
+        <div className="relative mx-auto aspect-square w-full max-w-[460px] lg:absolute lg:right-[-3%] lg:top-1/2 lg:z-0 lg:w-[min(38vw,580px)] lg:max-w-none lg:-translate-y-1/2">
           <motion.div
-            data-crystal
-            initial={{ opacity: 0, scale: 0.85, y: 40 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
-            style={{ rotateX: rx, rotateY: ry }}
-            className="relative size-full"
+            data-coin-stage
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: EASE, delay: 0.15 }}
+            className="absolute inset-0"
+            aria-hidden
           >
-            <div className="animate-float size-full">
-              <Image
-                src="/images/hero-crystal.webp"
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 45vw, 90vw"
-                className="object-contain mix-blend-screen [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
-              />
-            </div>
+            {/* orbit rings */}
+            <div className="absolute inset-0 rounded-full border border-accent/15" />
+            <div className="absolute inset-[9%] animate-[spin_40s_linear_infinite] rounded-full border border-dashed border-accent/25" />
+            <div className="absolute inset-[18%] rounded-full border border-accent/10" />
+            <span className="absolute left-1/2 top-0 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_14px_var(--brand-accent)]" />
+            <span className="absolute bottom-[9%] right-[9%] size-1.5 rounded-full bg-accent-2 shadow-[0_0_12px_var(--brand-accent-2)]" />
+            <div className="absolute inset-[22%] rounded-full blur-3xl" style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 55%, transparent), transparent)" }} />
+            {/* floor reflection */}
+            <div className="absolute inset-x-[24%] bottom-[2%] h-[8%] rounded-[50%] bg-accent/25 blur-2xl" />
           </motion.div>
-          {SHARDS.map(([x, y, size, rot, dx, dy], i) => (
-            <motion.span
-              key={i}
-              data-shard
-              data-dx={dx}
-              data-dy={dy}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, ease: EASE, delay: 0.6 + i * 0.07 }}
-              className="pointer-events-none absolute"
-              style={{ left: `${x}%`, top: `${y}%`, width: size, height: size * 1.6, rotate: rot }}
-              aria-hidden
-            >
-              <Shard />
-            </motion.span>
-          ))}
+          <div data-coin-anchor className="absolute inset-[24%]" />
         </div>
       </div>
 
@@ -219,23 +187,6 @@ function HeroLine({ children, delay, className }: { children: React.ReactNode; d
         {children}
       </motion.span>
     </span>
-  );
-}
-
-function Shard() {
-  const id = `shard-${useId().replace(/:/g, "")}`;
-  return (
-    <svg viewBox="0 0 20 32" className="size-full drop-shadow-[0_0_12px_color-mix(in_oklab,var(--brand-accent)_60%,transparent)]">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".9" />
-          <stop offset=".5" stopColor="var(--brand-accent)" stopOpacity=".8" />
-          <stop offset="1" stopColor="var(--brand-accent-2)" stopOpacity=".7" />
-        </linearGradient>
-      </defs>
-      <path d="M10 0 20 10 10 32 0 10Z" fill={`url(#${id})`} />
-      <path d="M0 10h20L10 0Z" fill="#fff" fillOpacity=".35" />
-    </svg>
   );
 }
 

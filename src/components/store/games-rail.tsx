@@ -61,6 +61,9 @@ export function GamesRail({ games }: { games: RailGame[] }) {
   }, [reduce, games.length]);
 
   return (
+    // GSAP's pin wraps <section> in a "pin-spacer" div. Keeping that inside a
+    // React-owned wrapper lets React unmount the page cleanly on navigation.
+    <div>
     <section ref={section} id="games" className="relative overflow-hidden py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="flex items-end justify-between gap-6">
@@ -89,6 +92,7 @@ export function GamesRail({ games }: { games: RailGame[] }) {
         {games.length === 0 ? <p className="col-span-full text-muted">No games are live yet — check back soon.</p> : null}
       </div>
     </section>
+    </div>
   );
 }
 
