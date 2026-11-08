@@ -198,7 +198,7 @@ export function TopupForm({
                   id={`f-${f.key}`}
                   value={values[f.key] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                  className="h-12 w-full appearance-none rounded-xl border border-line bg-surface bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path d=%22M4 6l4 4 4-4%22 fill=%22none%22 stroke=%22%239494b0%22 stroke-width=%221.5%22/></svg>')] bg-[length:16px] bg-[right_14px_center] bg-no-repeat px-4 text-[15px] outline-none focus:border-accent"
+                  className="h-12 w-full appearance-none rounded-xl border border-line bg-surface bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path d=%22M4 6l4 4 4-4%22 fill=%22none%22 stroke=%22%239494b0%22 stroke-width=%221.5%22/></svg>')] bg-[length:16px] bg-[right_14px_center] bg-no-repeat px-4 text-base outline-none focus:border-accent sm:text-[15px]"
                 >
                   <option value="" disabled>
                     Select {f.label.toLowerCase()}
@@ -223,7 +223,7 @@ export function TopupForm({
                   spellCheck={false}
                   aria-invalid={Boolean(fieldErrors[f.key])}
                   className={clsx(
-                    "h-12 w-full rounded-xl border bg-surface px-4 font-mono text-[15px] outline-none transition-colors placeholder:font-sans placeholder:text-faint focus:border-accent",
+                    "h-12 w-full rounded-xl border bg-surface px-4 font-mono text-base outline-none sm:text-[15px] transition-colors placeholder:font-sans placeholder:text-faint focus:border-accent",
                     fieldErrors[f.key] ? "border-danger" : "border-line",
                   )}
                 />

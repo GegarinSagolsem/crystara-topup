@@ -55,10 +55,11 @@ export function CoinScroll() {
       const vh = window.innerHeight;
       const vw = document.documentElement.clientWidth;
       const small = vw < 640;
-      const size = small ? 22 : 36;
+      // Phones: keep the coin inside the 16px page gutter so it never covers content.
+      const size = small ? 13 : 36;
       const top = small ? 80 : 92;
       const bottom = 20;
-      const right = small ? 3 : 12;
+      const right = small ? 1.5 : 12;
       return { vh, vw, small, size, top, bottom, right, x: vw - right - size, range: vh - top - bottom - size };
     };
 

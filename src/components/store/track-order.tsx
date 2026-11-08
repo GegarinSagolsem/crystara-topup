@@ -78,7 +78,7 @@ export function TrackOrder({ initialCode, verifiedEmail }: { initialCode: string
           placeholder="TP-XXXXXXXX"
           spellCheck={false}
           autoComplete="off"
-          className="h-12 w-full rounded-xl border border-line bg-surface px-4 font-mono text-[15px] uppercase tracking-wider outline-none placeholder:text-faint focus:border-accent"
+          className="h-12 w-full rounded-xl border border-line bg-surface px-4 font-mono text-base uppercase sm:text-[15px] tracking-wider outline-none placeholder:text-faint focus:border-accent"
         />
         <div className="mt-5">
           <EmailVerify purpose="track" verifiedEmail={verifiedEmail} onVerified={onVerified} />

@@ -29,7 +29,8 @@ function buildCsp(nonce: string): string {
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
-    `frame-ancestors 'none'`,
+    // Dev allows same-origin framing so the site can be previewed at phone widths in an iframe.
+    `frame-ancestors ${isDev ? "'self'" : "'none'"}`,
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ];
   return directives.join("; ");

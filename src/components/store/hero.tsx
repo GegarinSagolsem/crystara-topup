@@ -11,6 +11,59 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+const CRYSTAL_SRC = "/images/hero-crystal-cut.webp";
+
+/**
+ * The crystal is cut into radial fragments (clip-path polygons over the same
+ * image). At rest they line up into the whole crystal; on scroll they blow apart.
+ * Seeded RNG so server and client render identical markup.
+ */
+type Piece = { clip: string; x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number };
+
+function buildPieces(): Piece[] {
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const cx = 50;
+  const cy = 52;
+  const SLICES = 8;
+  const RINGS = [0, 14, 34, 100]; // radii in % of the box; last ring is off-canvas so the edge is covered
+  const angles = Array.from({ length: SLICES }, (_, i) => ((i + (rnd() - 0.5) * 0.6) / SLICES) * Math.PI * 2);
+  const ring = RINGS.map((r) => angles.map(() => (r === 0 || r === 100 ? r : r * (0.8 + rnd() * 0.4))));
+  const pt = (ri: number, ai: number) => {
+    const a = angles[ai % SLICES];
+    const r = ring[ri][ai % SLICES];
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as const;
+  };
+  const f = (n: number) => n.toFixed(2);
+  const pieces: Piece[] = [];
+  for (let ri = 0; ri < RINGS.length - 1; ri++) {
+    for (let ai = 0; ai < SLICES; ai++) {
+      const poly = ri === 0 ? [pt(0, 0), pt(1, ai), pt(1, ai + 1)] : [pt(ri, ai), pt(ri, ai + 1), pt(ri + 1, ai + 1), pt(ri + 1, ai)];
+      const mx = poly.reduce((s, p) => s + p[0], 0) / poly.length - cx;
+      const my = poly.reduce((s, p) => s + p[1], 0) / poly.length - cy;
+      const len = Math.hypot(mx, my) || 1;
+      const dist = 70 + ri * 35 + rnd() * 50; // % of the crystal box
+      const sign = () => (rnd() > 0.5 ? 1 : -1);
+      pieces.push({
+        clip: `polygon(${poly.map(([x, y]) => `${f(x)}% ${f(y)}%`).join(",")})`,
+        x: +f((mx / len) * dist),
+        y: +f((my / len) * dist + 10 + rnd() * 20), // a little gravity
+        z: +f(rnd() * 260 - 60),
+        rx: +f(sign() * (40 + rnd() * 120)),
+        ry: +f(sign() * (40 + rnd() * 120)),
+        rz: +f(sign() * (30 + rnd() * 160)),
+        s: +f(0.85 + rnd() * 0.4),
+      });
+    }
+  }
+  return pieces;
+}
+
+const PIECES = buildPieces();
+
 // Shards that fly outward as the hero scrolls away. [x%, y%, size, rotate, dx, dy]
 const SHARDS: [number, number, number, number, number, number][] = [
   [18, 22, 34, -20, -260, -160],
@@ -39,11 +92,37 @@ export function Hero({ gameCount }: { gameCount: number }) {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
       });
-      tl.to("[data-crystal]", { scale: 1.35, rotate: 18, yPercent: 18, opacity: 0.15, ease: "none" }, 0)
-        .to("[data-hero-copy]", { yPercent: -30, opacity: 0, ease: "none" }, 0)
-        .to("[data-glow]", { scale: 1.6, opacity: 0, ease: "none" }, 0);
+      // Whole crystal is swapped for its fragments the instant scrolling starts.
+      tl.set("[data-crystal-whole]", { autoAlpha: 0 }, 0.001)
+        .set("[data-piece]", { autoAlpha: 1 }, 0.001)
+        // Impact: a quick swell before it breaks.
+        .to("[data-crystal]", { scale: 1.06, duration: 0.05, ease: "power2.out" }, 0)
+        .fromTo("[data-flash]", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.06, ease: "power2.out" }, 0.01)
+        .to("[data-flash]", { opacity: 0, scale: 1.8, duration: 0.25, ease: "power1.out" }, 0.07)
+        .to("[data-hero-copy]", { yPercent: -18, opacity: 0, duration: 0.8, ease: "none" }, 0.1)
+        .to("[data-glow]", { scale: 1.6, opacity: 0, duration: 1, ease: "none" }, 0);
+      // Phones: the crystal sits in a narrow column, so keep fragments on screen longer.
+      const k = window.matchMedia("(max-width: 639px)").matches ? 0.6 : 1;
+      gsap.utils.toArray<HTMLElement>("[data-piece]").forEach((el, i) => {
+        const p = PIECES[i];
+        tl.to(
+          el,
+          {
+            xPercent: p.x * k,
+            yPercent: p.y * k,
+            z: p.z * k,
+            rotationX: p.rx,
+            rotationY: p.ry,
+            rotationZ: p.rz,
+            scale: p.s,
+            duration: 0.95,
+            ease: "power3.out",
+          },
+          0.04,
+        ).to(el, { opacity: 0, duration: 0.3, ease: "none" }, 0.7);
+      });
       gsap.utils.toArray<HTMLElement>("[data-shard]").forEach((el) => {
-        tl.to(el, { x: Number(el.dataset.dx), y: Number(el.dataset.dy), rotate: "+=120", opacity: 0, ease: "none" }, 0);
+        tl.to(el, { x: Number(el.dataset.dx), y: Number(el.dataset.dy), rotate: "+=120", opacity: 0, duration: 1, ease: "power2.out" }, 0.04);
       });
     }, root);
     return () => ctx.revert();
@@ -60,7 +139,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
     <section
       ref={root}
       onPointerMove={onMove}
-      className="noise relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16"
+      className="noise relative isolate flex min-h-[100svh] items-center overflow-hidden pt-20 pb-12 sm:pt-28 sm:pb-16"
     >
       {/* Atmosphere */}
       <div className="hairline-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
@@ -78,7 +157,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
         aria-hidden
       />
 
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-4 sm:px-6">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-6 px-4 sm:gap-10 sm:px-6">
         {/* Copy */}
         <div data-hero-copy className="relative z-10">
           <motion.p
@@ -91,7 +170,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             UPI · Instant · No sign-up
           </motion.p>
 
-          <h1 className="mt-6 font-display text-[clamp(3rem,9.6vw,8.25rem)] font-bold uppercase leading-[0.86] tracking-[-0.045em]">
+          <h1 className="mt-4 font-display text-[clamp(2.9rem,9.6vw,8.25rem)] sm:mt-6 font-bold uppercase leading-[0.86] tracking-[-0.045em]">
             <HeroLine delay={0.15}>Top up.</HeroLine>
             <HeroLine delay={0.27} className="text-gradient">
               Instantly.
@@ -102,7 +181,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}
-            className="mt-8 max-w-md text-[15px] leading-relaxed text-muted sm:text-base"
+            className="mt-5 max-w-md text-[15px] sm:mt-8 leading-relaxed text-muted sm:text-base"
           >
             Diamonds, UC and crystals for the games you play. Pay with any UPI app, get your receipt by email — no account,
             no waiting around.
@@ -112,7 +191,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE, delay: 0.62 }}
-            className="mt-10 flex flex-wrap items-center gap-3"
+            className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-10"
           >
             <Link
               href="#games"
@@ -136,7 +215,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.85 }}
-            className="mt-14 grid max-w-md grid-cols-3 border-t border-line pt-5"
+            className="mt-8 grid max-w-md grid-cols-3 border-t border-line pt-5 sm:mt-14"
           >
             {[
               [String(gameCount).padStart(2, "0"), "Games live"],
@@ -152,25 +231,49 @@ export function Hero({ gameCount }: { gameCount: number }) {
           </motion.dl>
         </div>
 
-        {/* Crystal */}
-        <div className="relative mx-auto aspect-square w-full max-w-[520px] [perspective:1200px] lg:absolute lg:right-[-6%] lg:top-1/2 lg:z-0 lg:w-[min(52vw,760px)] lg:max-w-none lg:-translate-y-1/2">
+        {/* Crystal — on phones it sits above the headline so it's in the first screen */}
+        <div className="relative order-first mx-auto -mb-4 -mt-4 aspect-square w-[min(78vw,340px)] [perspective:900px] sm:w-full sm:max-w-[460px] lg:absolute lg:right-[-6%] lg:top-1/2 lg:z-0 lg:order-none lg:m-0 lg:w-[min(52vw,760px)] lg:max-w-none lg:-translate-y-1/2">
+          {/* Back-light so the glass reads bright against the dark page */}
+          <div
+            className="pointer-events-none absolute inset-[12%] rounded-full opacity-80 blur-2xl"
+            style={{ background: "radial-gradient(closest-side, color-mix(in oklab, #a78bfa 55%, transparent), color-mix(in oklab, var(--brand-accent) 25%, transparent) 60%, transparent)" }}
+            aria-hidden
+          />
           <motion.div
-            data-crystal
             initial={{ opacity: 0, scale: 0.85, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
-            style={{ rotateX: rx, rotateY: ry }}
+            style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
             className="relative size-full"
           >
-            <div className="animate-float size-full">
-              <Image
-                src="/images/hero-crystal.webp"
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 45vw, 90vw"
-                className="object-contain mix-blend-screen [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
-              />
+            <div data-crystal className="relative size-full [transform-style:preserve-3d]">
+              <div className="animate-float relative size-full [transform-style:preserve-3d]">
+                <div data-crystal-whole className="absolute inset-0">
+                  <Image
+                    src={CRYSTAL_SRC}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                    className="object-contain drop-shadow-[0_0_40px_rgba(167,139,250,0.35)]"
+                  />
+                </div>
+                {PIECES.map((p, i) => (
+                  <div
+                    key={i}
+                    data-piece
+                    className="invisible absolute inset-0 bg-contain bg-center bg-no-repeat"
+                    style={{ clipPath: p.clip, backgroundImage: `url(${CRYSTAL_SRC})` }}
+                    aria-hidden
+                  />
+                ))}
+                <div
+                  data-flash
+                  className="pointer-events-none absolute inset-[18%] rounded-full opacity-0 mix-blend-screen"
+                  style={{ background: "radial-gradient(closest-side, #fff, color-mix(in oklab, var(--brand-accent) 70%, transparent) 40%, transparent 72%)" }}
+                  aria-hidden
+                />
+              </div>
             </div>
           </motion.div>
           {SHARDS.map(([x, y, size, rot, dx, dy], i) => (

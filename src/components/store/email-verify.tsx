@@ -104,7 +104,7 @@ export function EmailVerify({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), send())}
-                className="h-12 flex-1 rounded-xl border border-line bg-surface px-4 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-accent"
+                className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base sm:flex-1 sm:text-[15px] outline-none transition-colors placeholder:text-faint focus:border-accent"
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `email-err-${purpose}` : undefined}
               />
