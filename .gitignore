@@ -46,3 +46,6 @@ next-env.d.ts
 public/uploads/
 test-results/
 playwright-report/
+
+.vercel
+.env*
