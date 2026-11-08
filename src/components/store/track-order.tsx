@@ -67,7 +67,7 @@ export function TrackOrder({ initialCode, verifiedEmail }: { initialCode: string
 
   return (
     <div className="mt-10 space-y-5">
-      <div className="rounded-2xl border border-line bg-surface/70 p-5 backdrop-blur sm:p-6">
+      <div className="rounded-2xl border border-line bg-surface/85 p-5 sm:p-6">
         <label htmlFor="order-code" className="mb-2 block text-sm text-muted">
           Order code
         </label>

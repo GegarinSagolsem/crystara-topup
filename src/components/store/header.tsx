@@ -39,8 +39,8 @@ export function Header({ brandName, logoUrl, announcement }: { brandName: string
       ) : null}
       <div
         className={clsx(
-          "mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl border px-3 transition-[background,border-color,backdrop-filter] duration-500 sm:px-4",
-          scrolled ? "border-line bg-ink/70 backdrop-blur-xl" : "border-transparent bg-transparent",
+          "mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl border px-3 transition-[background-color,border-color] duration-500 sm:px-4",
+          scrolled ? "border-line bg-ink/92 md:bg-ink/70 md:backdrop-blur-xl" : "border-transparent bg-transparent",
         )}
       >
         <Link href="/" className="rounded-lg" aria-label={`${brandName} home`} data-sfx="click">

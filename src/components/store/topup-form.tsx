@@ -270,7 +270,7 @@ export function TopupForm({
 
       {/* Summary + pay */}
       <div className="sticky bottom-3 z-30 lg:static">
-        <div className="clip-corner border border-line-strong bg-surface-2/95 p-4 shadow-2xl shadow-black/60 backdrop-blur-xl sm:p-5" style={{ ["--cut" as string]: "14px" }}>
+        <div className="clip-corner border border-line-strong bg-surface-2/[0.97] p-4 shadow-2xl shadow-black/60 sm:p-5" style={{ ["--cut" as string]: "14px" }}>
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="eyebrow">Total</p>
@@ -362,7 +362,7 @@ function Step({ n, title, id, children }: { n: number; title: string; id: string
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7, ease: EASE, delay: n * 0.05 }}
-      className="scroll-mt-28 rounded-2xl border border-line bg-surface/60 p-5 backdrop-blur sm:p-6"
+      className="scroll-mt-28 rounded-2xl border border-line bg-surface/85 p-5 sm:p-6"
     >
       <header className="mb-5 flex items-center gap-3">
         <span className="grid size-7 place-items-center rounded-full border border-line-strong font-mono text-xs text-muted">{n}</span>

@@ -152,7 +152,7 @@ function GameCard({ game, index }: { game: RailGame; index: number }) {
           <div className="absolute left-3 top-3 font-mono text-[10px] tracking-widest text-white/60 sm:left-4 sm:top-4">
             {String(index + 1).padStart(2, "0")}
           </div>
-          <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 text-[10px] text-white/80 backdrop-blur sm:right-4 sm:top-4">
+          <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] text-white/80 sm:right-4 sm:top-4">
             {game.currencyName}
           </div>
 

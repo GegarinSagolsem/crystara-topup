@@ -18,7 +18,21 @@ const CRYSTAL_SRC = "/images/hero-crystal-cut.webp";
  * image). At rest they line up into the whole crystal; on scroll they blow apart.
  * Seeded RNG so server and client render identical markup.
  */
-type Piece = { clip: string; x: number; y: number; z: number; rx: number; ry: number; rz: number; s: number };
+type Piece = {
+  /** Bounding box of the fragment, in % of the crystal box. Each piece is only this big, so the GPU layers stay small. */
+  box: { left: string; top: string; width: string; height: string };
+  /** The full image, positioned inside the piece so it lines up with the whole crystal. */
+  img: { left: string; top: string; width: string; height: string };
+  clip: string;
+  /** Flight, in % of the piece's own size (xPercent/yPercent) and px (z). */
+  x: number;
+  y: number;
+  z: number;
+  rx: number;
+  ry: number;
+  rz: number;
+  s: number;
+};
 
 function buildPieces(): Piece[] {
   let seed = 7;
@@ -47,10 +61,20 @@ function buildPieces(): Piece[] {
       const len = Math.hypot(mx, my) || 1;
       const dist = 70 + ri * 35 + rnd() * 50; // % of the crystal box
       const sign = () => (rnd() > 0.5 ? 1 : -1);
+      // Bounding box, clamped to the image (outside it is transparent anyway).
+      const xs = poly.map((p) => Math.min(100, Math.max(0, p[0])));
+      const ys = poly.map((p) => Math.min(100, Math.max(0, p[1])));
+      const bx = Math.min(...xs);
+      const by = Math.min(...ys);
+      const bw = Math.max(1, Math.max(...xs) - bx);
+      const bh = Math.max(1, Math.max(...ys) - by);
+      const pct = (n: number) => `${f(n)}%`;
       pieces.push({
-        clip: `polygon(${poly.map(([x, y]) => `${f(x)}% ${f(y)}%`).join(",")})`,
-        x: +f((mx / len) * dist),
-        y: +f((my / len) * dist + 10 + rnd() * 20), // a little gravity
+        box: { left: pct(bx), top: pct(by), width: pct(bw), height: pct(bh) },
+        img: { left: pct((-bx / bw) * 100), top: pct((-by / bh) * 100), width: pct((100 / bw) * 100), height: pct((100 / bh) * 100) },
+        clip: `polygon(${poly.map(([x, y]) => `${f(((x - bx) / bw) * 100)}% ${f(((y - by) / bh) * 100)}%`).join(",")})`,
+        x: +f(((mx / len) * dist * 100) / bw),
+        y: +f((((my / len) * dist + 10 + rnd() * 20) * 100) / bh), // a little gravity
         z: +f(rnd() * 260 - 60),
         rx: +f(sign() * (40 + rnd() * 120)),
         ry: +f(sign() * (40 + rnd() * 120)),
@@ -90,7 +114,8 @@ export function Hero({ gameCount }: { gameCount: number }) {
     if (reduce || !root.current) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
+        // Lenis already smooths the scroll; a long scrub on top of it reads as lag.
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.15 },
       });
       // Whole crystal is swapped for its fragments the instant scrolling starts.
       tl.set("[data-crystal-whole]", { autoAlpha: 0 }, 0.001)
@@ -100,11 +125,12 @@ export function Hero({ gameCount }: { gameCount: number }) {
         .fromTo("[data-flash]", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.06, ease: "power2.out" }, 0.01)
         .to("[data-flash]", { opacity: 0, scale: 1.8, duration: 0.25, ease: "power1.out" }, 0.07)
         .to("[data-hero-copy]", { yPercent: -18, opacity: 0, duration: 0.8, ease: "none" }, 0.1)
-        .to("[data-glow]", { scale: 1.6, opacity: 0, duration: 1, ease: "none" }, 0);
+        .to("[data-glow]", { opacity: 0, duration: 1, ease: "none" }, 0);
       // Phones: the crystal sits in a narrow column, so keep fragments on screen longer.
       const k = window.matchMedia("(max-width: 639px)").matches ? 0.6 : 1;
       gsap.utils.toArray<HTMLElement>("[data-piece]").forEach((el, i) => {
         const p = PIECES[i];
+        gsap.set(el, { transformPerspective: 800, force3D: true });
         tl.to(
           el,
           {
@@ -119,7 +145,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             ease: "power3.out",
           },
           0.04,
-        ).to(el, { opacity: 0, duration: 0.3, ease: "none" }, 0.7);
+        ).to(el, { autoAlpha: 0, duration: 0.3, ease: "none" }, 0.7);
       });
       gsap.utils.toArray<HTMLElement>("[data-shard]").forEach((el) => {
         tl.to(el, { x: Number(el.dataset.dx), y: Number(el.dataset.dy), rotate: "+=120", opacity: 0, duration: 1, ease: "power2.out" }, 0.04);
@@ -146,14 +172,15 @@ export function Hero({ gameCount }: { gameCount: number }) {
       <motion.div
         data-glow
         style={{ x: gx, y: gy }}
-        className="pointer-events-none absolute right-[-10%] top-[10%] -z-10 size-[70vmax] rounded-full opacity-60 blur-3xl md:right-[-5%]"
+        className="pointer-events-none absolute right-[-10%] top-[10%] -z-10 size-[70vmax] opacity-60 md:right-[-5%]"
         aria-hidden
       >
-        <div className="size-full rounded-full" style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 45%, transparent), transparent 70%)" }} />
+        {/* Soft falloff comes from the gradient itself — no blur filter (blurs re-render every scroll frame). */}
+        <div className="size-full" style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 40%, transparent), color-mix(in oklab, var(--brand-accent) 12%, transparent) 45%, transparent)" }} />
       </motion.div>
       <div
-        className="pointer-events-none absolute bottom-[-30%] left-[-20%] -z-10 size-[60vmax] rounded-full opacity-40 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent-2) 30%, transparent), transparent 70%)" }}
+        className="pointer-events-none absolute bottom-[-30%] left-[-20%] -z-10 size-[60vmax] opacity-40"
+        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent-2) 28%, transparent), color-mix(in oklab, var(--brand-accent-2) 8%, transparent) 45%, transparent)" }}
         aria-hidden
       />
 
@@ -235,42 +262,34 @@ export function Hero({ gameCount }: { gameCount: number }) {
         <div className="relative order-first mx-auto -mb-4 -mt-4 aspect-square w-[min(78vw,340px)] [perspective:900px] sm:w-full sm:max-w-[460px] lg:absolute lg:right-[-6%] lg:top-1/2 lg:z-0 lg:order-none lg:m-0 lg:w-[min(52vw,760px)] lg:max-w-none lg:-translate-y-1/2">
           {/* Back-light so the glass reads bright against the dark page */}
           <div
-            className="pointer-events-none absolute inset-[12%] rounded-full opacity-80 blur-2xl"
-            style={{ background: "radial-gradient(closest-side, color-mix(in oklab, #a78bfa 55%, transparent), color-mix(in oklab, var(--brand-accent) 25%, transparent) 60%, transparent)" }}
+            className="pointer-events-none absolute -inset-[5%]"
+            style={{ background: "radial-gradient(closest-side, color-mix(in oklab, #a78bfa 42%, transparent), color-mix(in oklab, var(--brand-accent) 16%, transparent) 50%, transparent)" }}
             aria-hidden
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.85, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
-            style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
+            style={{ rotateX: rx, rotateY: ry }}
             className="relative size-full"
           >
-            <div data-crystal className="relative size-full [transform-style:preserve-3d]">
-              <div className="animate-float relative size-full [transform-style:preserve-3d]">
+            <div data-crystal className="relative size-full">
+              <div className="animate-float relative size-full">
                 <div data-crystal-whole className="absolute inset-0">
-                  <Image
-                    src={CRYSTAL_SRC}
-                    alt=""
-                    fill
-                    priority
-                    unoptimized
-                    className="object-contain drop-shadow-[0_0_40px_rgba(167,139,250,0.35)]"
-                  />
+                  <Image src={CRYSTAL_SRC} alt="" fill priority unoptimized className="object-contain" />
                 </div>
                 {PIECES.map((p, i) => (
-                  <div
-                    key={i}
-                    data-piece
-                    className="invisible absolute inset-0 bg-contain bg-center bg-no-repeat"
-                    style={{ clipPath: p.clip, backgroundImage: `url(${CRYSTAL_SRC})` }}
-                    aria-hidden
-                  />
+                  <div key={i} data-piece className="invisible absolute overflow-hidden" style={{ ...p.box, clipPath: p.clip }} aria-hidden>
+                    <div
+                      className="absolute bg-contain bg-center bg-no-repeat"
+                      style={{ ...p.img, backgroundImage: `url(${CRYSTAL_SRC})` }}
+                    />
+                  </div>
                 ))}
                 <div
                   data-flash
-                  className="pointer-events-none absolute inset-[18%] rounded-full opacity-0 mix-blend-screen"
-                  style={{ background: "radial-gradient(closest-side, #fff, color-mix(in oklab, var(--brand-accent) 70%, transparent) 40%, transparent 72%)" }}
+                  className="pointer-events-none absolute inset-[18%] opacity-0"
+                  style={{ background: "radial-gradient(closest-side, rgba(255,255,255,.9), color-mix(in oklab, var(--brand-accent) 55%, transparent) 40%, transparent 72%)" }}
                   aria-hidden
                 />
               </div>

@@ -174,8 +174,8 @@ function FinalCta() {
     <section className="relative overflow-hidden">
       <div className="hairline-grid pointer-events-none absolute inset-0" aria-hidden />
       <div
-        className="pointer-events-none absolute left-1/2 top-full size-[80vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 45%, transparent), transparent)" }}
+        className="pointer-events-none absolute left-1/2 top-full size-[80vmax] -translate-x-1/2 -translate-y-1/2 opacity-50"
+        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 40%, transparent), color-mix(in oklab, var(--brand-accent) 10%, transparent) 50%, transparent)" }}
         aria-hidden
       />
       <div className="relative mx-auto max-w-7xl px-4 py-32 text-center sm:px-6 sm:py-44">

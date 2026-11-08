@@ -63,12 +63,29 @@ export function CoinScroll() {
       return { vh, vw, small, size, top, bottom, right, x: vw - right - size, range: vh - top - bottom - size };
     };
 
+    // Layout reads are cached and refreshed only on resize — reading scrollHeight every
+    // frame (right after GSAP writes styles) forces a synchronous layout per frame.
+    let L = layout();
+    let max = Math.max(1, document.documentElement.scrollHeight - L.vh);
+    const placeRail = () => {
+      rail.style.right = `${L.right + L.size / 2 - 1}px`;
+      rail.style.top = `${L.top}px`;
+      rail.style.bottom = `${L.bottom}px`;
+    };
+    placeRail();
+    const measure = () => {
+      L = layout();
+      max = Math.max(1, document.documentElement.scrollHeight - L.vh);
+      placeRail();
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+
     const frame = (now: number) => {
       const dt = Math.min(64, now - lastT);
       lastT = now;
-      const L = layout();
       const y = window.scrollY;
-      const max = Math.max(1, document.documentElement.scrollHeight - L.vh);
       const progress = clamp(y / max);
       const railY = L.top + progress * L.range;
 
@@ -107,9 +124,6 @@ export function CoinScroll() {
       coin.style.opacity = String(opacity);
       coin.style.pointerEvents = docked && finePointer && opacity > 0.9 ? "auto" : "none";
       rail.style.opacity = String(railOpacity);
-      rail.style.right = `${L.right + L.size / 2 - 1}px`;
-      rail.style.top = `${L.top}px`;
-      rail.style.bottom = `${L.bottom}px`;
       rail.style.setProperty("--p", String(progress));
 
       if (docked && !wasDocked && y > 10) playRef.current("dock");
@@ -150,6 +164,8 @@ export function CoinScroll() {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(t);
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
       coin.removeEventListener("pointerdown", onDown);
       coin.removeEventListener("pointermove", onMove);
       coin.removeEventListener("pointerup", onUp);
