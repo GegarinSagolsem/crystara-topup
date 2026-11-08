@@ -14,7 +14,7 @@
     "db:seed": "tsx scripts/seed-demo.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "setup": "npm run db:migrate && npm run db:seed",
-    "vercel-build": "tsx scripts/migrate.ts && next build"
+    "vercel-build": "tsx scripts/migrate.ts && tsx scripts/seed-demo.ts --only-if-demo && next build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.15",

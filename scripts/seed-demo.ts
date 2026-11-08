@@ -127,6 +127,11 @@ const CATALOGUE: {
 ];
 
 async function main() {
+  // Used by `vercel-build`: seed automatically only on demo deployments, never on a real store.
+  if (process.argv.includes("--only-if-demo") && process.env.DEMO_MODE !== "true") {
+    console.log("• DEMO_MODE is off — skipping demo seed");
+    process.exit(0);
+  }
   const reset = process.argv.includes("--reset");
   const db = await getDb();
 
