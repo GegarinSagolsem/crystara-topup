@@ -6,7 +6,9 @@ test.describe("hidden admin", () => {
   test("internal admin route and admin sub-pages 404 without a session", async ({ request }) => {
     for (const path of ["/sys-console", "/sys-console/dashboard", `/${ADMIN_PATH}/dashboard`, `/${ADMIN_PATH}/orders`, "/admin", "/wp-admin"]) {
       const res = await request.get(path);
-      expect(res.status(), path).toBe(404);
+      // 404 from the app, or 403 when Vercel's firewall blocks scanner paths first.
+      expect([403, 404], path).toContain(res.status());
+      if (res.status() === 403) expect(res.headers()["x-vercel-mitigated"], path).toBe("deny");
     }
   });
 
