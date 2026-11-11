@@ -28,7 +28,7 @@ export default async function HomePage() {
 
       <HowItWorks />
 
-      {events.length ? <Events events={events} /> : null}
+      {events.length ? <Events events={events} games={games} /> : null}
 
       <Trust />
 
@@ -83,28 +83,54 @@ function HowItWorks() {
   );
 }
 
-function Events({ events }: { events: Awaited<ReturnType<typeof getLiveEvents>> }) {
+function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEvents>>; games: { id: string; slug: string; name: string }[] }) {
+  const gameOf = (id: string | null) => games.find((g) => g.id === id);
   return (
     <section id="events" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
       <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">Live events</h2>
-      <Reveal className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {events.map((e) => (
-          <RevealItem key={e.id}>
-            <article className="group relative aspect-[16/10] overflow-hidden rounded-[22px] bg-[#111116] text-white">
+      <Reveal className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+        {events.map((e, i) => {
+          const g = gameOf(e.gameId);
+          const big = i === 0 && events.length > 2;
+          const card = (
+            <article
+              className={
+                "group relative h-full overflow-hidden rounded-[24px] bg-[#111116] text-white shadow-[0_24px_40px_-20px_rgba(12,12,16,.5)] " +
+                (big ? "aspect-[16/10] lg:aspect-auto lg:min-h-[420px]" : "aspect-[16/10]")
+              }
+            >
               {e.imageUrl ? (
-                <Image src={e.imageUrl} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-105" />
+                <Image
+                  src={e.imageUrl}
+                  alt=""
+                  fill
+                  sizes={big ? "(min-width: 1024px) 640px, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"}
+                  className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
+                />
               ) : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-              {e.endsAt ? (
-                <span className="font-dot absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[12px] tracking-[0.06em] text-black">{timeLeft(e.endsAt)}</span>
-              ) : null}
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="text-xl font-extrabold tracking-[-0.02em]">{e.title}</h3>
-                {e.summary ? <p className="mt-1 line-clamp-1 text-sm text-white/75">{e.summary}</p> : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+              <div className="absolute inset-x-4 top-4 flex flex-wrap items-center gap-2">
+                {e.endsAt ? <span className="font-dot rounded-full bg-white px-3 py-1 text-[12px] tracking-[0.06em] text-black">{timeLeft(e.endsAt)}</span> : null}
+                {g ? <span className="rounded-full bg-black/55 px-3 py-1 text-[11.5px] font-semibold backdrop-blur-sm">{g.name.split(":")[0]}</span> : null}
+              </div>
+              <div className={"absolute inset-x-0 bottom-0 " + (big ? "p-6 sm:p-7" : "p-5")}>
+                <h3 className={"font-extrabold tracking-[-0.03em] " + (big ? "text-[clamp(1.5rem,3vw,2.25rem)] leading-none" : "text-lg leading-tight")}>{e.title}</h3>
+                {e.summary ? <p className={"mt-1.5 text-white/80 " + (big ? "max-w-md text-[15px]" : "line-clamp-2 text-[13px]")}>{e.summary}</p> : null}
               </div>
             </article>
-          </RevealItem>
-        ))}
+          );
+          return (
+            <RevealItem key={e.id} className={big ? "sm:col-span-2 lg:row-span-2" : ""}>
+              {g ? (
+                <Link href={`/g/${g.slug}`} aria-label={`${e.title}: top up ${g.name}`} className="block h-full rounded-[24px]">
+                  {card}
+                </Link>
+              ) : (
+                card
+              )}
+            </RevealItem>
+          );
+        })}
       </Reveal>
     </section>
   );
