@@ -171,3 +171,214 @@ html.lenis, html.lenis body { height: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   Holo Binder — the storefront theme (customer pages only; admin keeps
+   the dark tokens above). Pearl desk, black cards, foil as the only colour.
+   ===================================================================== */
+@property --holo-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.theme-holo {
+  --color-ink: #ecedf2;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f7fa;
+  --color-surface-3: #e3e5ec;
+  --color-line: #d6d9e1;
+  --color-line-strong: #b9bdc9;
+  --color-fg: #0c0c10;
+  --color-muted: #555866;
+  --color-faint: #62656f;
+  --color-accent: #0c0c10;
+  --color-accent-2: #6a3df0;
+  --color-success: #0b7a4b;
+  --color-warn: #a15c00;
+  --color-danger: #c62a2a;
+  --color-card: #111116;
+  --font-display: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-dot: var(--font-doto), ui-monospace, monospace;
+  --foil: #ff6fb1, #ffd15c, #6ff0a8, #5fc4ff, #b184ff, #ff6fb1;
+  --spring: cubic-bezier(0.2, 1.3, 0.3, 1);
+  color: var(--color-fg);
+  color-scheme: light;
+  min-height: 100dvh;
+  background-color: var(--color-ink);
+  background-image: radial-gradient(rgba(12, 12, 16, 0.08) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+  font-family: var(--font-sans);
+  font-feature-settings: normal;
+}
+html:has(.theme-holo),
+html:has(.theme-holo) body {
+  background: #ecedf2;
+  color-scheme: light;
+}
+.theme-holo ::selection {
+  background: #b184ff;
+  color: #fff;
+}
+.theme-holo :focus-visible {
+  outline: 3px solid #6a3df0;
+}
+/* Display type: sentence case, tight and heavy instead of the old all-caps. */
+.theme-holo .font-display {
+  text-transform: none;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.theme-holo .eyebrow {
+  font-family: var(--font-dot);
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: #3d404c;
+}
+.theme-holo .font-dot {
+  font-family: var(--font-dot);
+  font-weight: 900;
+}
+/* Rounded cards instead of the old cut corners. */
+.theme-holo .clip-corner,
+.theme-holo .clip-corner-tr {
+  clip-path: none;
+  border-radius: 18px;
+}
+.theme-holo .text-gradient {
+  background: linear-gradient(100deg, #d6249f, #6a3df0, #0a8fd8, #d6249f);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holo-slide 7s ease-in-out infinite alternate;
+}
+.theme-holo .hairline-grid {
+  display: none;
+}
+.theme-holo .noise::after {
+  display: none;
+}
+@media (pointer: fine) {
+  html:has(.theme-holo) {
+    scrollbar-color: #0c0c10 transparent;
+  }
+}
+
+/* Foil game card: black card, art keeps its true colours, light follows the pointer. */
+.holo-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50;
+  --my: 50;
+  --shine: 0;
+  position: relative;
+  border-radius: 22px;
+  background: var(--color-card);
+  color: #f4f4f8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 40px -18px rgba(12, 12, 16, 0.55);
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.5s var(--spring), box-shadow 0.3s;
+}
+.holo-card.is-live {
+  transition: transform 0.08s linear, box-shadow 0.3s;
+}
+.holo-card:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 40px 50px -20px rgba(12, 12, 16, 0.6);
+}
+.holo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: var(--shine);
+  transition: opacity 0.4s;
+  background: conic-gradient(from calc(var(--mx) * 3.6deg), var(--foil));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.holo-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at calc(var(--mx) * 1%) calc(var(--my) * 1%), rgba(255, 255, 255, 0.22), transparent 42%),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.4) 47%, rgba(190, 225, 255, 0.35) 50%, rgba(255, 215, 240, 0.35) 53%, transparent 62%);
+  background-size: 100% 100%, 300% 300%;
+  background-position: 0 0, calc(100% - var(--mx) * 1%) calc(100% - var(--my) * 1%);
+  opacity: calc(var(--shine) * 0.7);
+  transition: opacity 0.4s;
+}
+@media (hover: none) {
+  .holo-light {
+    opacity: 0.35;
+    animation: holo-sweep 5s ease-in-out infinite alternate;
+  }
+}
+.holo-ring {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--color-card), var(--color-card)) padding-box,
+    conic-gradient(from var(--holo-a), var(--foil)) border-box;
+  animation: holo-ring 3.5s linear infinite;
+}
+.holo-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 8px 0 24px;
+  border-radius: 999px;
+  background: #0c0c10;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  transition: padding 0.35s var(--spring), transform 0.15s;
+}
+.holo-pill:hover { padding-left: 28px; }
+.holo-pill:active { transform: scale(0.97); }
+.holo-pill .holo-orb {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0c0c10;
+  transition: transform 0.45s var(--spring), background 0.3s;
+}
+.holo-pill:hover .holo-orb {
+  transform: translateX(4px) rotate(-45deg);
+  background: conic-gradient(from 120deg, var(--foil));
+}
+.holo-pill.is-light { background: #fff; color: #0c0c10; }
+.holo-pill.is-light .holo-orb { background: #0c0c10; color: #fff; }
+.holo-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+.holo-pill.is-busy .holo-orb { background: conic-gradient(var(--foil)); animation: holo-spin 0.8s linear infinite; }
+.holo-pill.is-busy .holo-orb svg { opacity: 0; }
+@keyframes holo-slide { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes holo-sweep { from { background-position: 0 0, 100% 100%; } to { background-position: 0 0, 0% 0%; } }
+@keyframes holo-ring { to { --holo-a: 360deg; } }
+@keyframes holo-spin { to { rotate: 360deg; } }
+
+/* Hero deck: the shuffle script sets --x/--y (card widths) and --r (degrees) per card. */
+.holo-deck-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: var(--w);
+  padding: 8px;
+  border-radius: 18px;
+  transform: translate(calc(-50% + var(--x, 0) * var(--w)), calc(-50% + var(--y, 0) * var(--w))) rotate(calc(var(--r, 0) * 1deg));
+  transition: transform var(--d, 0.6s) var(--e, var(--spring)) var(--dl, 0s), translate 0.35s var(--spring), box-shadow 0.3s;
+}
+.holo-deck-card:hover,
+.holo-deck-card:focus-visible {
+  translate: 0 -16px;
+}

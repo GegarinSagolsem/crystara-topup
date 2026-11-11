@@ -277,10 +277,10 @@ export function TopupForm({
 
       {/* Summary + pay */}
       <div className={clsx(pack && "sticky bottom-3 z-30", "lg:static")}>
-        <div className="clip-corner border border-line-strong bg-surface-2 p-4 shadow-2xl shadow-black/60 sm:p-5" style={{ ["--cut" as string]: "14px" }}>
+        <div className="relative overflow-hidden rounded-[26px] bg-[#111116] p-4 text-white shadow-[0_24px_50px_-18px_rgba(12,12,16,.6)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-[linear-gradient(90deg,var(--foil))] sm:p-5">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="eyebrow">Total</p>
+              <p className="eyebrow !text-[#9a9cab]">Total</p>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p
                   key={pack?.id ?? "none"}
@@ -288,12 +288,12 @@ export function TopupForm({
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -12, opacity: 0 }}
                   transition={{ duration: 0.3, ease: EASE }}
-                  className="mt-1 font-mono text-2xl font-medium tabular-nums sm:text-3xl"
+                  className="font-dot mt-1 text-[32px] leading-none sm:text-[40px]"
                 >
                   {pack ? formatINR(pack.pricePaise) : "₹0"}
                 </motion.p>
               </AnimatePresence>
-              <p className="mt-0.5 truncate text-xs text-muted">{pack ? `${pack.name} · ${game.name}` : "Select a pack"}</p>
+              <p className="mt-1 truncate text-xs text-[#a7a9b6]">{pack ? `${pack.name} · ${game.name}` : "Select a pack"}</p>
             </div>
             <button
               type="button"
@@ -301,27 +301,26 @@ export function TopupForm({
               disabled={paying || paymentsMode === "disabled"}
               data-sfx="click"
               className={clsx(
-                "clip-corner group relative inline-flex h-13 shrink-0 items-center gap-2 overflow-hidden px-6 text-[15px] font-semibold transition-all sm:px-8",
-                ready ? "bg-accent text-ink" : "bg-surface-3 text-muted",
+                "group relative inline-flex h-13 shrink-0 items-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-semibold transition-all active:scale-[.97] sm:px-8",
+                ready ? "bg-white text-black" : "bg-white/15 text-white/70",
                 "disabled:cursor-not-allowed disabled:opacity-60",
               )}
-              style={{ ["--cut" as string]: "10px" }}
             >
               {ready && !paying ? (
-                <span className="absolute inset-0 -translate-x-full animate-[shine_2.8s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/25 to-transparent" aria-hidden />
+                <span className="absolute inset-0 -translate-x-full animate-[shine_2.8s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-[#b184ff]/35 to-transparent" aria-hidden />
               ) : null}
               {paying ? <Spinner /> : <UpiGlyph />}
               {paying ? "Processing…" : "Pay with UPI"}
             </button>
           </div>
           {error ? (
-            <p role="alert" className="mt-3 border-t border-line pt-3 text-sm text-danger">
+            <p role="alert" className="mt-3 border-t border-white/15 pt-3 text-sm text-[#ff9b93]">
               {error}
             </p>
           ) : null}
-          <p className="mt-3 text-[11px] text-faint">
+          <p className="mt-3 text-[11px] text-[#9a9cab]">
             By paying you confirm the game details are correct. Delivered top-ups can&apos;t be reversed.{" "}
-            <Link href="/legal/refunds" className="underline underline-offset-2 hover:text-muted">
+            <Link href="/legal/refunds" className="underline underline-offset-2 hover:text-white">
               Refund policy
             </Link>
           </p>
@@ -374,11 +373,11 @@ function Step({ n, title, id, children }: { n: number; title: string; id: string
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7, ease: EASE, delay: n * 0.05 }}
-      className="scroll-mt-28 rounded-2xl border border-line bg-surface/85 p-5 sm:p-6"
+      className="scroll-mt-28 rounded-[26px] bg-surface p-5 shadow-[0_1px_0_rgba(12,12,16,.04)] sm:p-6"
     >
       <header className="mb-5 flex items-center gap-3">
-        <span className="grid size-7 place-items-center rounded-full border border-line-strong font-mono text-xs text-muted">{n}</span>
-        <h2 className="font-display text-sm font-semibold uppercase tracking-[0.02em]">{title}</h2>
+        <span className="font-dot text-[15px] text-muted">{String(n).padStart(2, "0")}</span>
+        <h2 className="font-display text-lg leading-tight !tracking-[-0.02em]">{title}</h2>
       </header>
       {children}
     </motion.section>
@@ -397,28 +396,21 @@ function PackCard({ pack, currency, selected, onSelect }: { pack: Pack; currency
       data-sfx="select"
       data-sfx-hover
       className={clsx(
-        "clip-corner group relative flex flex-col items-start overflow-hidden border p-4 text-left transition-colors duration-300",
-        selected ? "border-accent bg-accent/12" : "border-line bg-surface hover:border-line-strong hover:bg-surface-2",
+        "group relative flex flex-col items-start rounded-[18px] p-4 text-left transition-[transform,background-color,box-shadow] duration-300",
+        selected
+          ? "holo-ring -translate-y-1 text-white shadow-[0_18px_30px_-14px_rgba(12,12,16,.5)] [&_.text-muted]:!text-[#a7a9b6] [&_.text-faint]:!text-[#8d90a0]"
+          : "border-2 border-transparent bg-ink hover:-translate-y-0.5",
       )}
-      style={{ ["--cut" as string]: "10px" }}
     >
-      {selected ? (
-        <motion.span
-          layoutId="pack-glow"
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--brand-accent) 30%, transparent), transparent 70%)" }}
-          transition={{ duration: 0.4, ease: EASE }}
-        />
-      ) : null}
       <div className="relative flex w-full items-start justify-between gap-2">
         <span className="flex items-center gap-1.5">
           <GemIcon active={selected} />
-          <span className="font-mono text-lg font-medium tabular-nums leading-none">{(pack.quantity + pack.bonus).toLocaleString("en-IN")}</span>
+          <span className="font-dot text-[26px] leading-none">{(pack.quantity + pack.bonus).toLocaleString("en-IN")}</span>
         </span>
         <span
           className={clsx(
             "grid size-5 place-items-center rounded-full border transition-colors",
-            selected ? "border-accent bg-accent text-ink" : "border-line-strong text-transparent",
+            selected ? "border-white bg-white text-black" : "border-line-strong text-transparent",
           )}
           aria-hidden
         >
@@ -429,7 +421,7 @@ function PackCard({ pack, currency, selected, onSelect }: { pack: Pack; currency
       </div>
       <p className="relative mt-2 line-clamp-2 text-xs text-muted">{pack.name}</p>
       {pack.bonus > 0 ? (
-        <p className="relative mt-1 text-[11px] text-accent-2">
+        <p className={clsx("relative mt-1 text-[11px]", selected ? "text-[#c9b8ff]" : "text-accent-2")}>
           {pack.quantity.toLocaleString("en-IN")} + {pack.bonus.toLocaleString("en-IN")} bonus
         </p>
       ) : (

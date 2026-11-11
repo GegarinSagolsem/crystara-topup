@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { Doto, Geist, Geist_Mono, Hanken_Grotesk, Unbounded } from "next/font/google";
 import { headers } from "next/headers";
 import { appUrl } from "@/lib/env";
 import { getSettings } from "@/lib/settings";
@@ -8,6 +8,9 @@ import "./globals.css";
 const display = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", weight: ["400", "500", "600", "700", "800"], display: "swap" });
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+// Holo Binder storefront type: Hanken Grotesk for everything, Doto (dot-matrix) for big numbers.
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", weight: ["400", "500", "600", "800"], display: "swap" });
+const doto = Doto({ subsets: ["latin"], variable: "--font-doto", weight: ["700", "900"], display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -37,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = `:root{--brand-accent:${hex(s.accentColor, "#f5b301")};--brand-accent-2:${hex(s.accentColor2, "#ffe29a")}}`;
 
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${hanken.variable} ${doto.variable}`} suppressHydrationWarning>
       <head>
         <style>{theme}</style>
       </head>

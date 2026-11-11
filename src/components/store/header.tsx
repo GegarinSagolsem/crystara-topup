@@ -39,8 +39,8 @@ export function Header({ brandName, logoUrl, announcement }: { brandName: string
       ) : null}
       <div
         className={clsx(
-          "mx-auto flex h-14 max-w-7xl items-center justify-between rounded-2xl border px-3 transition-[background-color,border-color] duration-500 sm:px-4",
-          scrolled ? "border-line bg-ink/92 md:bg-ink/70 md:backdrop-blur-xl" : "border-transparent bg-transparent",
+          "mx-auto flex h-14 max-w-3xl items-center justify-between rounded-full bg-white pl-4 pr-2 transition-shadow duration-500 sm:pl-5",
+          scrolled ? "shadow-[0_1px_0_rgba(12,12,16,.06),0_16px_36px_-14px_rgba(12,12,16,.28)]" : "shadow-[0_1px_0_rgba(12,12,16,.06),0_12px_30px_-12px_rgba(12,12,16,.18)]",
         )}
       >
         <Link href="/" className="rounded-lg" aria-label={`${brandName} home`} data-sfx="click">
@@ -58,7 +58,7 @@ export function Header({ brandName, logoUrl, announcement }: { brandName: string
               key={href}
               href={href}
               data-sfx-hover
-              className="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:text-fg"
+              className="rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-ink hover:text-fg"
             >
               {label}
             </Link>
@@ -69,15 +69,14 @@ export function Header({ brandName, logoUrl, announcement }: { brandName: string
           <SoundToggle />
           <Link
             href="/track"
-            className="inline-flex h-9 items-center rounded-full border border-line px-3 text-xs text-muted transition-colors hover:text-fg md:hidden"
+            className="inline-flex h-10 items-center rounded-full bg-ink px-4 text-xs font-medium text-fg md:hidden"
           >
             Track
           </Link>
           <Link
             href="/#games"
             data-sfx="click"
-            className="clip-corner hidden h-9 items-center bg-fg px-4 text-sm font-medium whitespace-nowrap text-ink transition-opacity hover:opacity-90 min-[380px]:inline-flex"
-            style={{ ["--cut" as string]: "8px" }}
+            className="hidden h-10 items-center rounded-full bg-fg px-5 text-sm font-semibold whitespace-nowrap text-white transition-transform active:scale-95 min-[380px]:inline-flex"
           >
             Top up<span className="hidden sm:inline">&nbsp;now</span>
           </Link>

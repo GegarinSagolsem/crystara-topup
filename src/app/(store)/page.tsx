@@ -14,7 +14,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero gameCount={games.length} />
+      <Hero games={games} />
 
       <GamesRail games={games} />
 

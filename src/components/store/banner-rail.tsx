@@ -60,7 +60,7 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
             }}
           >
             <Image src={b.imageUrl} alt="" fill sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover object-[70%_50%]" priority={index === 0} />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/40 to-transparent sm:bg-gradient-to-r sm:from-ink/90 sm:via-ink/40 sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent sm:bg-gradient-to-r sm:from-black/80 sm:via-black/35 sm:to-transparent" />
           </motion.div>
         </AnimatePresence>
 
@@ -82,7 +82,7 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
                 <Link
                   href={b.ctaHref}
                   data-sfx="click"
-                  className="group pointer-events-auto mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-ink"
+                  className="group pointer-events-auto mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-black"
                 >
                   {b.ctaLabel ?? "View"}
                   <Arrow />

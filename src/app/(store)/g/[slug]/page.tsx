@@ -93,7 +93,7 @@ export default async function GamePage({ params }: Props) {
             {banners.length ? (
               <div className="clip-corner relative mb-8 aspect-[21/7] overflow-hidden bg-surface" style={{ ["--cut" as string]: "14px" }}>
                 <Image src={banners[0].imageUrl} alt="" fill sizes="(min-width: 1024px) 900px, 100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-r from-ink/90 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent" />
                 <div className="absolute inset-y-0 left-0 flex max-w-md flex-col justify-center p-6">
                   <p className="font-display text-lg font-semibold uppercase">{banners[0].title}</p>
                   {banners[0].subtitle ? <p className="mt-1 text-sm text-white/70">{banners[0].subtitle}</p> : null}

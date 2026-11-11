@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import clsx from "clsx";
 import { formatINR } from "@/lib/money";
-import { Arrow } from "./hero";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -73,7 +72,7 @@ export function GamesRail({ games }: { games: RailGame[] }) {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">01 — Catalogue</p>
+            <p className="eyebrow">The binder</p>
             <h2 className="mt-4 font-display text-[clamp(2rem,5vw,3.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
               Pick your game
             </h2>
@@ -107,25 +106,26 @@ export function GamesRail({ games }: { games: RailGame[] }) {
 }
 
 function GameCard({ game, index, rail }: { game: RailGame; index: number; rail: boolean }) {
-  const mx = useMotionValue(50);
-  const my = useMotionValue(50);
-  const rx = useSpring(0, { stiffness: 200, damping: 20 });
-  const ry = useSpring(0, { stiffness: 200, damping: 20 });
-  const glow = useMotionTemplate`radial-gradient(400px circle at ${mx}% ${my}%, color-mix(in oklab, ${game.accentColor ?? "var(--brand-accent)"} 35%, transparent), transparent 60%)`;
+  const reduce = useReducedMotion();
 
+  // Tilt and light follow the mouse. Touch screens get a slow automatic sheen from CSS.
   const onMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
+    if (e.pointerType !== "mouse" || reduce) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
-    mx.set(px * 100);
-    my.set(py * 100);
-    ry.set((px - 0.5) * 10);
-    rx.set((0.5 - py) * 10);
+    el.classList.add("is-live");
+    el.style.setProperty("--mx", (px * 100).toFixed(1));
+    el.style.setProperty("--my", (py * 100).toFixed(1));
+    el.style.setProperty("--ry", ((px - 0.5) * 16).toFixed(2) + "deg");
+    el.style.setProperty("--rx", ((0.5 - py) * 14).toFixed(2) + "deg");
+    el.style.setProperty("--shine", "1");
   };
-  const onLeave = () => {
-    rx.set(0);
-    ry.set(0);
+  const onLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    el.classList.remove("is-live");
+    ["--rx", "--ry", "--shine"].forEach((p) => el.style.removeProperty(p));
   };
 
   return (
@@ -134,60 +134,41 @@ function GameCard({ game, index, rail }: { game: RailGame; index: number; rail: 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (index % 4) * 0.08 }}
-      className={clsx("[perspective:1000px]", rail && "lg:w-[min(26vw,380px)] lg:shrink-0")}
+      className={clsx(rail && "lg:w-[min(26vw,320px)] lg:shrink-0")}
     >
-      <motion.div style={{ rotateX: rx, rotateY: ry }} className="will-change-transform">
-        <Link
-          href={`/g/${game.slug}`}
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
-          data-sfx-hover
-          data-sfx="select"
-          className="clip-corner group relative block aspect-[3/4] overflow-hidden bg-surface-2"
-          style={{ ["--cut" as string]: "18px" }}
-        >
+      <Link
+        href={`/g/${game.slug}`}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        data-sfx-hover
+        data-sfx="select"
+        aria-label={`Top up ${game.name}`}
+        className="holo-card grid gap-2 p-2 sm:gap-2.5 sm:p-2.5"
+      >
+        <span className="flex items-center justify-between gap-2 px-1.5 pt-0.5">
+          <span className="font-dot text-[11px] tracking-[0.1em] text-[#9a9cab]">NO.{String(index + 1).padStart(2, "0")}</span>
+          <span className="truncate rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-semibold sm:text-[10.5px]">{game.currencyName}</span>
+        </span>
+        <span className="relative block aspect-[3/3.7] overflow-hidden rounded-[13px] bg-[#222]">
           {game.coverUrl ? (
-            <Image
-              src={game.coverUrl}
-              alt=""
-              fill
-              sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
-              className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.08]"
-            />
+            <Image src={game.coverUrl} alt="" fill sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className="object-cover" />
           ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-          <motion.div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: glow }} />
-          <div className="absolute inset-0 ring-1 ring-inset ring-white/10 transition-colors group-hover:ring-white/25" />
-
-          <div className="absolute left-3 top-3 font-mono text-[10px] tracking-widest text-white/60 sm:left-4 sm:top-4">
-            {String(index + 1).padStart(2, "0")}
-          </div>
-          <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] text-white/80 sm:right-4 sm:top-4">
-            {game.currencyName}
-          </div>
-
-          <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
-            {game.publisher ? <p className="eyebrow !text-white/50 hidden sm:block">{game.publisher}</p> : null}
-            <h3 className="mt-1 font-display text-[15px] font-semibold uppercase leading-tight tracking-[-0.01em] text-white sm:mt-2 sm:text-xl">
-              {game.name}
-            </h3>
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3 sm:mt-4">
-              <span className="text-xs text-white/60 sm:text-sm">
-                {game.fromPaise != null ? (
-                  <>
-                    from <span className="font-mono text-white">{formatINR(game.fromPaise)}</span>
-                  </>
-                ) : (
-                  "Coming soon"
-                )}
-              </span>
-              <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:rotate-[-45deg] sm:size-9">
-                <Arrow className="!translate-x-0" />
-              </span>
-            </div>
-          </div>
-        </Link>
-      </motion.div>
+          <span className="holo-light" aria-hidden />
+        </span>
+        <span className="flex items-end justify-between gap-2 px-1.5 pb-1">
+          <span className="min-w-0 text-[14px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[17px]">{game.name.split(":")[0]}</span>
+          <span className="shrink-0 text-right text-[10.5px] text-[#9a9cab]">
+            {game.fromPaise != null ? (
+              <>
+                from
+                <span className="font-dot block text-[17px] leading-none text-white sm:text-[20px]">{formatINR(game.fromPaise)}</span>
+              </>
+            ) : (
+              "Soon"
+            )}
+          </span>
+        </span>
+      </Link>
     </motion.div>
   );
 }
