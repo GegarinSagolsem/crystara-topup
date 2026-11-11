@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
+import { GemMark } from "@/components/brand/logo";
 import type { GameField } from "@/db/schema";
 import { lockScroll, unlockScroll } from "@/components/motion/smooth-scroll";
 import { useSfx } from "@/components/sfx/sfx";
@@ -404,7 +405,7 @@ function PackCard({ pack, currency, selected, onSelect }: { pack: Pack; currency
     >
       <div className="relative flex w-full items-start justify-between gap-2">
         <span className="flex items-center gap-1.5">
-          <GemIcon active={selected} />
+          <GemMark className={clsx("size-5 shrink-0 transition-transform duration-500", selected && "rotate-90")} />
           <span className="font-dot text-[26px] leading-none">{(pack.quantity + pack.bonus).toLocaleString("en-IN")}</span>
         </span>
         <span
@@ -437,15 +438,6 @@ function PackCard({ pack, currency, selected, onSelect }: { pack: Pack; currency
         <span className="relative mt-2 inline-flex rounded-full border border-success/40 px-2 py-0.5 text-[10px] font-medium text-success">{off}% off</span>
       ) : null}
     </motion.button>
-  );
-}
-
-function GemIcon({ active }: { active: boolean }) {
-  return (
-    <svg viewBox="0 0 20 32" className={clsx("h-4 w-2.5 transition-colors", active ? "text-accent-2" : "text-accent")} aria-hidden>
-      <path d="M10 0 20 10 10 32 0 10Z" fill="currentColor" />
-      <path d="M0 10h20L10 0Z" fill="#fff" fillOpacity=".35" />
-    </svg>
   );
 }
 
