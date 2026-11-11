@@ -17,6 +17,14 @@ export type SwitcherEvent = {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+// A rounded tile whose four corners are scooped inward, like a ticket.
+const notch = (r: number): React.CSSProperties => {
+  const g = (at: string) => `radial-gradient(circle at ${at}, transparent ${r}px, #000 ${r + 0.5}px)`;
+  const m = [g("top left"), g("top right"), g("bottom left"), g("bottom right")].join(", ");
+  const pos = { maskImage: m, WebkitMaskImage: m, maskSize: "51% 51%", WebkitMaskSize: "51% 51%", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" };
+  return { ...pos, maskPosition: "top left, top right, bottom left, bottom right", WebkitMaskPosition: "top left, top right, bottom left, bottom right" };
+};
+
 /**
  * Phone layout for live events: one large card plus a column of pill thumbnails
  * on its right edge. Tapping a thumbnail swaps the card, so four events take the
@@ -71,12 +79,14 @@ export function EventSwitcher({ events }: { events: SwitcherEvent[] }) {
               aria-label={x.title}
               data-sfx="select"
               onClick={() => setI(k)}
-              className={
-                "relative h-[68px] w-12 overflow-hidden rounded-full bg-[#222] transition-all duration-300 " +
-                (k === i ? "ring-2 ring-white ring-offset-2 ring-offset-transparent" : "scale-90 ring-1 ring-white/60 brightness-75")
-              }
+              className={"relative h-[76px] w-[54px] transition-all duration-300 " + (k === i ? "" : "scale-90 brightness-75")}
             >
-              {x.imageUrl ? <Image src={x.imageUrl} alt="" fill sizes="48px" className="object-cover" /> : null}
+              {/* Ticket frame: outer line, a dark gap, then the picture, each with notched corners. */}
+              <span className={"absolute inset-0 " + (k === i ? "bg-[linear-gradient(160deg,#fff6d8,#d9b56a_55%,#fff1c4)]" : "bg-white/55")} style={notch(13)} />
+              <span className="absolute inset-[1.5px] bg-[#16161c]" style={notch(12)} />
+              <span className="absolute inset-[3.5px] overflow-hidden bg-[#222]" style={notch(10.5)}>
+                {x.imageUrl ? <Image src={x.imageUrl} alt="" fill sizes="54px" className="object-cover" /> : null}
+              </span>
             </button>
           ))}
         </div>
