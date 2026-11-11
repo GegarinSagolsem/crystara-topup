@@ -38,11 +38,13 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
   return (
     <section aria-roledescription="carousel" aria-label="Offers" className="mx-auto max-w-7xl px-4 sm:px-6">
       <div
-        className="clip-corner relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[21/9]"
+        className="clip-corner relative flex flex-col overflow-hidden bg-[#111116] sm:block sm:aspect-[21/9]"
         style={{ ["--cut" as string]: "22px" }}
         onPointerEnter={() => setPaused(true)}
         onPointerLeave={() => setPaused(false)}
       >
+        {/* Phone: picture on top at 16:10, text on a dark strip below. Desktop: text over the picture. */}
+        <div className="relative aspect-[16/10] shrink-0 overflow-hidden sm:absolute sm:inset-0 sm:aspect-auto">
         <AnimatePresence initial={false}>
           <motion.div
             key={b.id}
@@ -60,11 +62,12 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
             }}
           >
             <Image src={b.imageUrl} alt="" fill sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover object-[70%_50%]" priority={index === 0} />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent sm:bg-gradient-to-r sm:from-black/80 sm:via-black/35 sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#111116] via-transparent to-transparent sm:bg-gradient-to-r sm:from-black/80 sm:via-black/35 sm:to-transparent" />
           </motion.div>
         </AnimatePresence>
+        </div>
 
-        <div className="pointer-events-none relative flex h-full flex-col justify-end p-6 sm:max-w-[55%] sm:justify-center sm:p-12">
+        <div className="pointer-events-none relative flex min-h-[172px] flex-col justify-start px-5 pb-6 pt-2 sm:h-full sm:min-h-0 sm:max-w-[55%] sm:justify-center sm:p-12">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={b.id}
@@ -73,16 +76,16 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.6, ease: EASE }}
             >
-              <p className="eyebrow !text-white/60">Offer {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</p>
-              <h3 className="mt-3 font-display text-[clamp(1.5rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.98] tracking-[-0.02em] text-white">
+              <p className="eyebrow hidden !text-white/60 sm:block">Offer {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</p>
+              <h3 className="font-display text-[22px] sm:mt-3 sm:text-[clamp(1.5rem,3.4vw,2.75rem)] font-semibold uppercase leading-[0.98] tracking-[-0.02em] text-white">
                 {b.title}
               </h3>
-              {b.subtitle ? <p className="mt-3 max-w-sm text-sm text-white/70 sm:text-base">{b.subtitle}</p> : null}
+              {b.subtitle ? <p className="mt-2 max-w-sm text-sm text-white/70 sm:text-base">{b.subtitle}</p> : null}
               {b.ctaHref ? (
                 <Link
                   href={b.ctaHref}
                   data-sfx="click"
-                  className="group pointer-events-auto mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-black"
+                  className="group pointer-events-auto mt-4 inline-flex h-11 sm:mt-6 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-black"
                 >
                   {b.ctaLabel ?? "View"}
                   <Arrow />
@@ -93,7 +96,7 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
         </div>
 
         {count > 1 ? (
-          <div className="absolute bottom-5 right-5 flex gap-1.5 sm:bottom-8 sm:right-8">
+          <div className="absolute right-4 top-4 flex gap-1.5 sm:top-auto sm:bottom-8 sm:right-8">
             {banners.map((x, i) => (
               <button
                 key={x.id}

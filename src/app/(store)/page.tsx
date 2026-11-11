@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal, RevealItem, SplitHeadline } from "@/components/motion/reveal";
 import { BannerRail } from "@/components/store/banner-rail";
+import { EventSwitcher } from "@/components/store/event-switcher";
 import { Faq } from "@/components/store/faq";
 import { GamesRail } from "@/components/store/games-rail";
 import { Hero } from "@/components/store/hero";
@@ -91,7 +92,23 @@ function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEv
   return (
     <section id="events" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
       <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">Live events</h2>
-      <Reveal className={"mt-8 grid gap-4 sm:grid-cols-2 " + (stack ? colsClass : "lg:grid-cols-4 lg:grid-rows-2")}>
+      <div className="sm:hidden">
+        <EventSwitcher
+          events={events.map((e) => {
+            const g = gameOf(e.gameId);
+            return {
+              id: e.id,
+              title: e.title,
+              summary: e.summary,
+              imageUrl: e.imageUrl,
+              left: e.endsAt ? timeLeft(e.endsAt) : null,
+              game: g ? g.name.split(":")[0] : null,
+              href: g ? `/g/${g.slug}` : null,
+            };
+          })}
+        />
+      </div>
+      <Reveal className={"mt-8 hidden gap-4 sm:grid sm:grid-cols-2 " + (stack ? colsClass : "lg:grid-cols-4 lg:grid-rows-2")}>
         {events.map((e, i) => {
           const g = gameOf(e.gameId);
           const big = i === 0 && events.length > 1;
