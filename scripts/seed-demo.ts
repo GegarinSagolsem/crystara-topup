@@ -139,7 +139,7 @@ async function seedPromos(db: Db, ids: Record<string, string>) {
     {
       title: "Night market: Genshin Crystals",
       subtitle: "Welkin Moon at its lowest price of the season.",
-      imageUrl: "/images/banners/genshin-impact-wide.webp",
+      imageUrl: "/images/events/genshin-hour-of-ruin.webp",
       ctaLabel: "See offers",
       ctaHref: "/g/genshin-impact",
       gameId: ids["genshin-impact"],
@@ -148,8 +148,6 @@ async function seedPromos(db: Db, ids: Record<string, string>) {
     },
   ]);
 
-  const now = Date.now();
-  const day = 86_400_000;
   // The games' own official events (official publisher art). Real dates, India time:
   // they drop off the store automatically once they end, so refresh this list each season.
   const ist = (d: string) => new Date(`${d}T23:59:00+05:30`);
@@ -157,7 +155,7 @@ async function seedPromos(db: Db, ids: Record<string, string>) {
     {
       title: "Version 7.2: Hour of Ruin",
       summary: "A new Snezhnaya region, Mitya and Valeriy banners, and The Great Defense event.",
-      imageUrl: "/images/banners/genshin-impact-wide.webp",
+      imageUrl: "/images/events/genshin-hour-of-ruin.webp",
       gameId: ids["genshin-impact"],
       startsAt: new Date("2026-11-04T00:00:00+05:30"),
       endsAt: ist("2026-12-15"),
@@ -189,15 +187,6 @@ async function seedPromos(db: Db, ids: Record<string, string>) {
       startsAt: new Date("2026-10-28T00:00:00+05:30"),
       endsAt: ist("2026-11-15"),
       sortOrder: 3,
-    },
-    {
-      title: "Loot Week",
-      summary: "Every order this week enters a draw for a 5,000 Diamond chest.",
-      body: "Place any order between now and Sunday to get one entry per ₹100 spent. Winners are announced on our Instagram.",
-      imageUrl: "/images/events/treasure.webp",
-      startsAt: new Date(now - day),
-      endsAt: new Date(now + 6 * day),
-      sortOrder: 4,
     },
   ]);
 }

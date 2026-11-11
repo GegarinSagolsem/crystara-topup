@@ -85,18 +85,21 @@ function HowItWorks() {
 
 function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEvents>>; games: { id: string; slug: string; name: string }[] }) {
   const gameOf = (id: string | null) => games.find((g) => g.id === id);
+  // Up to 4 events: one featured card with the rest stacked beside it. 5+: featured 2x2 in a 4-column grid.
+  const stack = events.length <= 4;
+  const rowsClass = ["", "lg:grid-rows-1", "lg:grid-rows-1", "lg:grid-rows-2", "lg:grid-rows-3"][events.length] ?? "lg:grid-rows-2";
   return (
     <section id="events" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
       <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">Live events</h2>
-      <Reveal className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+      <Reveal className={"mt-8 grid gap-4 sm:grid-cols-2 " + (stack ? "lg:grid-cols-3 " + rowsClass : "lg:grid-cols-4 lg:grid-rows-2")}>
         {events.map((e, i) => {
           const g = gameOf(e.gameId);
-          const big = i === 0 && events.length > 2;
+          const big = i === 0 && events.length > 1;
           const card = (
             <article
               className={
                 "group relative h-full overflow-hidden rounded-[24px] bg-[#111116] text-white shadow-[0_24px_40px_-20px_rgba(12,12,16,.5)] " +
-                (big ? "aspect-[16/10] lg:aspect-auto lg:min-h-[440px]" : "aspect-[16/10] lg:aspect-auto lg:min-h-[212px]")
+                (big ? "aspect-[16/10] lg:aspect-auto lg:min-h-[480px]" : "aspect-[16/10] lg:aspect-auto lg:min-h-[150px]")
               }
             >
               {e.imageUrl ? (
@@ -104,7 +107,7 @@ function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEv
                   src={e.imageUrl}
                   alt=""
                   fill
-                  sizes={big ? "(min-width: 1024px) 640px, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"}
+                  sizes={big ? "(min-width: 1024px) 840px, 100vw" : "(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"}
                   className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.06]"
                 />
               ) : null}
@@ -120,7 +123,7 @@ function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEv
             </article>
           );
           return (
-            <RevealItem key={e.id} className={big ? "sm:col-span-2 lg:row-span-2" : ""}>
+            <RevealItem key={e.id} className={big ? (stack ? "sm:col-span-2 lg:row-span-full" : "sm:col-span-2 lg:row-span-2") : ""}>
               {g ? (
                 <Link href={`/g/${g.slug}`} aria-label={`${e.title}: top up ${g.name}`} className="block h-full rounded-[24px]">
                   {card}
