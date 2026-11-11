@@ -10,28 +10,30 @@ export function Logo({ name, logoUrl, className }: { name: string; logoUrl?: str
     return <img src={logoUrl} alt={name} className={clsx("h-8 w-auto", className)} />;
   }
   return (
-    <span className={clsx("inline-flex items-center gap-2.5", className)}>
-      <GemMark className="size-7" />
-      <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-fg">{name}</span>
+    <span className={clsx("group inline-flex items-center gap-2", className)}>
+      <GemMark className="size-6 transition-transform duration-700 group-hover:rotate-90" />
+      <span className="text-[17px] font-extrabold tracking-[-0.03em] text-fg">{name}</span>
     </span>
   );
 }
 
 export function GemMark({ className }: { className?: string }) {
+  // Foil tile: a rounded diamond in the Holo foil colours.
   // Unique per instance: duplicate gradient ids break when the first copy is display:none.
   const id = `gem-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".95" />
-          <stop offset=".45" stopColor="var(--brand-accent)" />
-          <stop offset="1" stopColor="var(--brand-accent-2)" />
+          <stop offset="0" stopColor="#ff6fb1" />
+          <stop offset=".3" stopColor="#ffd15c" />
+          <stop offset=".55" stopColor="#6ff0a8" />
+          <stop offset=".78" stopColor="#5fc4ff" />
+          <stop offset="1" stopColor="#b184ff" />
         </linearGradient>
       </defs>
-      <path d="M16 2 28 12 16 30 4 12Z" fill={`url(#${id})`} />
-      <path d="M4 12h24L16 2Z" fill="#fff" fillOpacity=".3" />
-      <path d="M10 12 16 30 22 12M10 12l6-10 6 10" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth=".8" />
+      <rect x="7" y="7" width="18" height="18" rx="5" transform="rotate(45 16 16)" fill={`url(#${id})`} />
+      <rect x="7" y="7" width="18" height="9" rx="5" transform="rotate(45 16 16)" fill="#fff" fillOpacity=".22" />
     </svg>
   );
 }
