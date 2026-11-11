@@ -32,15 +32,13 @@ export default async function HomePage() {
 
       <Trust />
 
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <p className="eyebrow">04 — Questions</p>
-            <h2 className="mt-4 font-display text-[clamp(2rem,4.5vw,3.25rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
-              <SplitHeadline text="Good to know" />
+            <h2 className="font-display text-[clamp(2rem,4.5vw,3.25rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
+              <SplitHeadline text="Questions" />
             </h2>
-            <p className="mt-6 max-w-sm text-muted">
-              Still stuck?{" "}
+            <p className="mt-4 max-w-sm text-muted">
               {s.supportEmail ? (
                 <a className="text-fg underline underline-offset-4" href={`mailto:${s.supportEmail}`}>
                   Write to us
@@ -49,8 +47,7 @@ export default async function HomePage() {
                 <Link className="text-fg underline underline-offset-4" href="/contact">
                   Contact support
                 </Link>
-              )}{" "}
-              with your order code and we&apos;ll sort it out.
+              )}
             </p>
           </div>
           <Faq />
@@ -64,32 +61,21 @@ export default async function HomePage() {
 
 function HowItWorks() {
   const steps = [
-    ["Pick your pack", "Choose the game, enter your player ID and select the pack you want. Prices include everything."],
-    ["Verify your email", "We send a 6-digit code to your Gmail. That's your receipt address — no password, no account."],
-    ["Pay by UPI", "GPay, PhonePe, Paytm or any UPI app. The moment it clears, your order joins the delivery queue."],
+    ["Pick a pack", "Game, player ID, pack"],
+    ["Confirm email", "Your receipt goes here"],
+    ["Pay by UPI", "Any UPI app"],
   ];
   return (
-    <section id="how" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32">
-      <div className="max-w-2xl">
-        <p className="eyebrow">02 — How it works</p>
-        <h2 className="mt-4 font-display text-[clamp(2rem,5vw,3.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
-          <SplitHeadline text="Three steps." />
-          <br />
-          <span className="text-muted">
-            <SplitHeadline text="Under two minutes." delay={0.15} />
-          </span>
-        </h2>
-      </div>
-
-      <Reveal className="mt-16 grid border-t border-line md:grid-cols-3" as="ol">
-        {steps.map(([title, body], i) => (
-          <RevealItem as="li" key={title} className="group relative border-b border-line py-8 md:border-b-0 md:border-r md:px-8 md:py-10 md:first:pl-0 md:last:border-r-0">
-            <span className="absolute left-0 top-0 h-px w-0 bg-accent transition-all duration-700 group-hover:w-full md:first:left-0" aria-hidden />
-            <span className="font-mono text-[clamp(3rem,6vw,5rem)] font-light leading-none text-line-strong transition-colors duration-500 group-hover:text-accent">
-              {String(i + 1).padStart(2, "0")}
+    <section id="how" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
+      <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">How it works</h2>
+      <Reveal className="mt-8 grid gap-3 sm:grid-cols-3" as="ol">
+        {steps.map(([title, note], i) => (
+          <RevealItem as="li" key={title} className="flex items-center gap-4 rounded-[22px] bg-surface p-5">
+            <span className="font-dot text-[34px] leading-none text-line-strong">{String(i + 1).padStart(2, "0")}</span>
+            <span>
+              <span className="block text-[17px] font-extrabold tracking-[-0.02em]">{title}</span>
+              <span className="block text-[13px] text-muted">{note}</span>
             </span>
-            <h3 className="mt-6 font-display text-lg font-semibold uppercase tracking-[-0.01em]">{title}</h3>
-            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-muted">{body}</p>
           </RevealItem>
         ))}
       </Reveal>
@@ -99,37 +85,22 @@ function HowItWorks() {
 
 function Events({ events }: { events: Awaited<ReturnType<typeof getLiveEvents>> }) {
   return (
-    <section id="events" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-24 sm:px-6 sm:py-28">
-      <div className="flex items-end justify-between gap-6">
-        <div>
-          <p className="eyebrow">03 — Live now</p>
-          <h2 className="mt-4 font-display text-[clamp(2rem,5vw,3.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
-            <SplitHeadline text="Events" />
-          </h2>
-        </div>
-        <span className="hidden items-center gap-2 font-mono text-xs text-muted sm:flex">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
-          </span>
-          {events.length} active
-        </span>
-      </div>
-
-      <Reveal className="mt-12 grid gap-4 md:grid-cols-2">
+    <section id="events" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-24">
+      <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">Live events</h2>
+      <Reveal className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {events.map((e) => (
           <RevealItem key={e.id}>
-            <article className="clip-corner group relative flex h-full flex-col overflow-hidden border border-line bg-surface sm:flex-row" style={{ ["--cut" as string]: "16px" }}>
+            <article className="group relative aspect-[16/10] overflow-hidden rounded-[22px] bg-[#111116] text-white">
               {e.imageUrl ? (
-                <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:w-[42%] sm:shrink-0">
-                  <Image src={e.imageUrl} alt="" fill sizes="(min-width: 768px) 300px, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-105" />
-                </div>
+                <Image src={e.imageUrl} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-105" />
               ) : null}
-              <div className="flex flex-1 flex-col p-6">
-                {e.endsAt ? <p className="eyebrow !text-accent-2">{timeLeft(e.endsAt)}</p> : null}
-                <h3 className="mt-2 font-display text-xl font-semibold uppercase tracking-[-0.01em]">{e.title}</h3>
-                {e.summary ? <p className="mt-3 text-[15px] leading-relaxed text-muted">{e.summary}</p> : null}
-                {e.body ? <p className="mt-3 text-sm leading-relaxed text-faint">{e.body}</p> : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              {e.endsAt ? (
+                <span className="font-dot absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-[12px] tracking-[0.06em] text-black">{timeLeft(e.endsAt)}</span>
+              ) : null}
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <h3 className="text-xl font-extrabold tracking-[-0.02em]">{e.title}</h3>
+                {e.summary ? <p className="mt-1 line-clamp-1 text-sm text-white/75">{e.summary}</p> : null}
               </div>
             </article>
           </RevealItem>
@@ -143,25 +114,20 @@ function timeLeft(end: Date) {
   const ms = end.getTime() - Date.now();
   const days = Math.floor(ms / 86_400_000);
   const hours = Math.floor((ms % 86_400_000) / 3_600_000);
-  if (days >= 1) return `Ends in ${days}d ${hours}h`;
-  if (hours >= 1) return `Ends in ${hours}h`;
+  if (days >= 1) return `${days}d ${hours}h left`;
+  if (hours >= 1) return `${hours}h left`;
   return "Ending soon";
 }
 
 function Trust() {
-  const items = [
-    ["Secured by Razorpay", "Bank-grade UPI checkout. We never see your UPI PIN."],
-    ["Instant receipt", "Payment confirmation lands in your inbox straight away."],
-    ["Track anytime", "Order code + email code shows live status. No login."],
-    ["Real humans", "Something off? Support replies with your order in hand."],
-  ];
+  const items = ["Secured by Razorpay", "Instant receipt", "Track anytime", "Real support"];
   return (
-    <section className="border-y border-line bg-surface/50">
-      <Reveal className="mx-auto grid max-w-7xl sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(([t, b]) => (
-          <RevealItem key={t} className="border-b border-line px-4 py-8 sm:px-6 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
-            <h3 className="text-[15px] font-medium">{t}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{b}</p>
+    <section className="mx-auto max-w-7xl px-4 sm:px-6">
+      <Reveal className="flex flex-wrap gap-2.5">
+        {items.map((t) => (
+          <RevealItem key={t} className="inline-flex items-center gap-2 rounded-full bg-surface py-2.5 pl-3 pr-4 text-[13.5px] font-medium">
+            <span className="size-2 rounded-full bg-[conic-gradient(var(--foil))]" aria-hidden />
+            {t}
           </RevealItem>
         ))}
       </Reveal>
@@ -178,7 +144,7 @@ function FinalCta() {
         style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--brand-accent) 40%, transparent), color-mix(in oklab, var(--brand-accent) 10%, transparent) 50%, transparent)" }}
         aria-hidden
       />
-      <div className="relative mx-auto max-w-7xl px-4 py-32 text-center sm:px-6 sm:py-44">
+      <div className="relative mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-28">
         <h2 className="font-display text-[clamp(2.5rem,8vw,6.5rem)] font-bold uppercase leading-[0.88] tracking-[-0.045em]">
           <SplitHeadline text="Ready" />
           <br />
@@ -189,9 +155,14 @@ function FinalCta() {
         <Link
           href="#games"
           data-sfx="whoosh"
-          className="clip-corner mt-12 inline-flex h-13 items-center bg-fg px-8 text-[15px] font-semibold text-ink transition-opacity hover:opacity-90"
+          className="holo-pill mt-10"
         >
           Top up now
+          <span className="holo-orb">
+            <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+              <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </Link>
       </div>
     </section>

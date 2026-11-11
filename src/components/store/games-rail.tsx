@@ -72,8 +72,8 @@ export function GamesRail({ games }: { games: RailGame[] }) {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">The binder</p>
-            <h2 className="mt-4 font-display text-[clamp(2rem,5vw,3.75rem)] font-semibold uppercase leading-[0.95] tracking-[-0.03em]">
+
+            <h2 className="font-display text-[clamp(2rem,5vw,3.5rem)] leading-[0.95]">
               Pick your game
             </h2>
           </div>
