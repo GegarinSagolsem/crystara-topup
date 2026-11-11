@@ -96,7 +96,7 @@ function Events({ events, games }: { events: Awaited<ReturnType<typeof getLiveEv
             <article
               className={
                 "group relative h-full overflow-hidden rounded-[24px] bg-[#111116] text-white shadow-[0_24px_40px_-20px_rgba(12,12,16,.5)] " +
-                (big ? "aspect-[16/10] lg:aspect-auto lg:min-h-[420px]" : "aspect-[16/10]")
+                (big ? "aspect-[16/10] lg:aspect-auto lg:min-h-[440px]" : "aspect-[16/10] lg:aspect-auto lg:min-h-[212px]")
               }
             >
               {e.imageUrl ? (
