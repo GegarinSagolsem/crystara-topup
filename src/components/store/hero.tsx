@@ -197,7 +197,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
             UPI · Instant · No sign-up
           </motion.p>
 
-          <h1 className="mt-4 font-display text-[clamp(2.9rem,9.6vw,8.25rem)] sm:mt-6 font-bold uppercase leading-[0.86] tracking-[-0.045em]">
+          <h1 className="mt-4 font-display text-[clamp(2.9rem,9.6vw,8.25rem)] sm:mt-6 lg:text-[clamp(4rem,7.2vw,7rem)] font-bold uppercase leading-[0.86] tracking-[-0.045em]">
             <HeroLine delay={0.15}>Top up.</HeroLine>
             <HeroLine delay={0.27} className="text-gradient">
               Instantly.

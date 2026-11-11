@@ -16,7 +16,7 @@
   --color-line-strong: #3d3424;
   --color-fg: #f7f2e7;
   --color-muted: #aba08b;
-  --color-faint: #6f6553;
+  --color-faint: #8a7f6a;
   --color-accent: var(--brand-accent);
   --color-accent-2: var(--brand-accent-2);
   --color-success: #34d399;
@@ -127,12 +127,25 @@
   }
 }
 
-/* Scroll coin: the coin replaces the native scrollbar on store pages */
-html:has([data-coin-rail]) {
-  scrollbar-width: none;
+/* Scroll coin. Touch screens: the coin replaces the (auto-hiding) native
+   scrollbar. Mouse/trackpad: keep a real, thin gold scrollbar people can grab,
+   and let the coin ride beside it as decoration (its thin rail is hidden). */
+@media (pointer: coarse) {
+  html:has([data-coin-rail]) {
+    scrollbar-width: none;
+  }
+  html:has([data-coin-rail])::-webkit-scrollbar {
+    display: none;
+  }
 }
-html:has([data-coin-rail])::-webkit-scrollbar {
-  display: none;
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--brand-accent) 70%, transparent) transparent;
+  }
+  .coin-rail {
+    display: none;
+  }
 }
 .coin-rail {
   background: linear-gradient(

@@ -16,6 +16,8 @@ export default async function HomePage() {
     <>
       <Hero gameCount={games.length} />
 
+      <GamesRail games={games} />
+
       {games.length ? <Marquee items={games.map((g) => g.name.split(":")[0])} /> : null}
 
       {banners.length ? (
@@ -23,8 +25,6 @@ export default async function HomePage() {
           <BannerRail banners={banners} />
         </div>
       ) : null}
-
-      <GamesRail games={games} />
 
       <HowItWorks />
 

@@ -16,8 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${s.brandName} — ${s.tagline}`, template: `%s · ${s.brandName}` },
     description: s.tagline,
     applicationName: s.brandName,
-    openGraph: { title: s.brandName, description: s.tagline, type: "website", images: ["/images/banners/mobile-legends-wide.webp"] },
-    icons: { icon: "/icon.svg" },
+    // JPG (not WebP) so WhatsApp/Facebook/X previews render reliably.
+    openGraph: { title: s.brandName, description: s.tagline, type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: s.brandName }] },
+    twitter: { card: "summary_large_image", title: s.brandName, description: s.tagline, images: ["/og.jpg"] },
+    icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   };
 }
 

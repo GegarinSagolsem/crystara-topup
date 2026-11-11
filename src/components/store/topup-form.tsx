@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import clsx from "clsx";
 import type { GameField } from "@/db/schema";
@@ -66,7 +66,7 @@ export function TopupForm({
       if (!v) errs[f.key] = `${f.label} is required.`;
       else if (f.pattern) {
         try {
-          if (!new RegExp(`^(?:${f.pattern})$`).test(v)) errs[f.key] = `${f.label} doesn't look right.`;
+          if (!new RegExp(`^(?:${f.pattern})$`).test(v)) errs[f.key] = f.placeholder ? `${f.label} doesn't look right (${f.placeholder}).` : `${f.label} doesn't look right — please double-check it.`;
         } catch {
           /* ignore bad admin regex */
         }
@@ -162,6 +162,13 @@ export function TopupForm({
     play("success");
     lockScroll();
     setSuccess({ code: v.code, email: order.email });
+    // While the confirmation is open, point the address bar at the order page so a
+    // refresh, back-swipe or shared link still shows the confirmation.
+    try {
+      window.history.replaceState(window.history.state, "", `/track?code=${encodeURIComponent(v.code)}&paid=1`);
+    } catch {
+      /* ignore */
+    }
   }
 
   async function mockApprove() {
@@ -269,8 +276,8 @@ export function TopupForm({
       </Step>
 
       {/* Summary + pay */}
-      <div className="sticky bottom-3 z-30 lg:static">
-        <div className="clip-corner border border-line-strong bg-surface-2/[0.97] p-4 shadow-2xl shadow-black/60 sm:p-5" style={{ ["--cut" as string]: "14px" }}>
+      <div className={clsx(pack && "sticky bottom-3 z-30", "lg:static")}>
+        <div className="clip-corner border border-line-strong bg-surface-2 p-4 shadow-2xl shadow-black/60 sm:p-5" style={{ ["--cut" as string]: "14px" }}>
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="eyebrow">Total</p>
@@ -312,7 +319,7 @@ export function TopupForm({
               {error}
             </p>
           ) : null}
-          <p className="mt-3 hidden text-[11px] text-faint sm:block">
+          <p className="mt-3 text-[11px] text-faint">
             By paying you confirm the game details are correct. Delivered top-ups can&apos;t be reversed.{" "}
             <Link href="/legal/refunds" className="underline underline-offset-2 hover:text-muted">
               Refund policy
@@ -344,6 +351,11 @@ export function TopupForm({
             email={success.email}
             onClose={() => {
               setSuccess(null);
+              try {
+                window.history.replaceState(window.history.state, "", `/g/${game.slug}`);
+              } catch {
+                /* ignore */
+              }
               setPackId(null);
               unlockScroll();
             }}
@@ -459,7 +471,13 @@ function Spinner() {
   return <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />;
 }
 
-function Overlay({ children, onClose }: { children: React.ReactNode; onClose?: () => void }) {
+function Overlay({ children, onClose, label }: { children: React.ReactNode; onClose?: () => void; label: string }) {
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <motion.div
       className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
@@ -472,6 +490,7 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose?: (
       <motion.div
         role="dialog"
         aria-modal="true"
+        aria-label={label}
         initial={{ y: 60, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0 }}
@@ -488,7 +507,7 @@ function MockPaySheet({ order, onApprove, onCancel }: { order: CheckoutOk; onApp
   const [app, setApp] = useState("GPay");
   const [busy, setBusy] = useState(false);
   return (
-    <Overlay onClose={busy ? undefined : onCancel}>
+    <Overlay onClose={busy ? undefined : onCancel} label="Demo payment">
       <div className="flex items-center justify-between">
         <p className="eyebrow">Demo payment</p>
         <span className="rounded-full border border-warn/40 px-2 py-0.5 text-[10px] text-warn">TEST MODE</span>
@@ -538,7 +557,7 @@ function MockPaySheet({ order, onApprove, onCancel }: { order: CheckoutOk; onApp
 function SuccessDialog({ code, email, onClose }: { code: string; email: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
-    <Overlay onClose={onClose}>
+    <Overlay onClose={onClose} label="Payment received">
       <div className="relative text-center">
         <Burst />
         <motion.div

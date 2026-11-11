@@ -76,10 +76,10 @@ export function Header({ brandName, logoUrl, announcement }: { brandName: string
           <Link
             href="/#games"
             data-sfx="click"
-            className="clip-corner hidden h-9 items-center bg-fg px-4 text-sm font-medium text-ink transition-opacity hover:opacity-90 sm:inline-flex"
+            className="clip-corner hidden h-9 items-center bg-fg px-4 text-sm font-medium whitespace-nowrap text-ink transition-opacity hover:opacity-90 min-[380px]:inline-flex"
             style={{ ["--cut" as string]: "8px" }}
           >
-            Top up now
+            Top up<span className="hidden sm:inline">&nbsp;now</span>
           </Link>
         </div>
       </div>

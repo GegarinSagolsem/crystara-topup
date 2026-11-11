@@ -39,7 +39,7 @@ export default async function GamePage({ params }: Props) {
     <div className="relative" style={accent ? ({ ["--brand-accent" as string]: accent } as React.CSSProperties) : undefined}>
       {/* Backdrop */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80vh] overflow-hidden" aria-hidden>
-        {game.coverUrl ? <Image src={game.coverUrl} alt="" fill priority sizes="100vw" className="scale-110 object-cover opacity-25 blur-2xl" /> : null}
+        {game.coverUrl ? <Image src={game.coverUrl} alt="" fill sizes="100vw" className="scale-110 object-cover opacity-25 blur-2xl" /> : null}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/80 to-ink" />
       </div>
 
@@ -52,7 +52,7 @@ export default async function GamePage({ params }: Props) {
           <span className="text-fg">{game.name}</span>
         </nav>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[340px_1fr] lg:gap-14">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-14">
           {/* Game identity */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <div className="flex gap-5 lg:block">
@@ -89,7 +89,7 @@ export default async function GamePage({ params }: Props) {
             ) : null}
           </aside>
 
-          <div>
+          <div className="min-w-0">
             {banners.length ? (
               <div className="clip-corner relative mb-8 aspect-[21/7] overflow-hidden bg-surface" style={{ ["--cut" as string]: "14px" }}>
                 <Image src={banners[0].imageUrl} alt="" fill sizes="(min-width: 1024px) 900px, 100vw" className="object-cover" />

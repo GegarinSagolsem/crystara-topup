@@ -101,7 +101,7 @@ export function BannerRail({ banners }: { banners: RailBanner[] }) {
                 onClick={() => go(i)}
                 aria-label={`Show offer ${i + 1}`}
                 aria-current={i === index}
-                className="relative h-1 w-8 overflow-hidden rounded-full bg-white/20 sm:w-12"
+                className="relative h-1 w-8 overflow-hidden rounded-full bg-white/20 before:absolute before:-inset-x-1 before:-inset-y-5 before:content-[''] sm:w-12"
               >
                 {i === index ? (
                   <motion.span

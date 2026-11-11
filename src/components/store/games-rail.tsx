@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import clsx from "clsx";
 import { formatINR } from "@/lib/money";
 import { Arrow } from "./hero";
 
@@ -23,16 +24,20 @@ export type RailGame = {
 };
 
 /**
- * Desktop: the section pins and the cards travel horizontally as you scroll.
- * Mobile / reduced motion: a plain 2-column grid.
+ * Desktop with many games: the section pins and the cards travel horizontally
+ * as you scroll. With only a few games (or reduced motion / mobile) it is a
+ * plain grid — pinning 4 cards just makes people scroll to see them.
  */
+const RAIL_MIN_GAMES = 6;
+
 export function GamesRail({ games }: { games: RailGame[] }) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const rail = games.length >= RAIL_MIN_GAMES;
 
   useEffect(() => {
-    if (reduce || !section.current || !track.current) return;
+    if (!rail || reduce || !section.current || !track.current) return;
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px)", () => {
       const el = track.current!;
@@ -58,13 +63,13 @@ export function GamesRail({ games }: { games: RailGame[] }) {
       return () => tween.kill();
     });
     return () => mm.revert();
-  }, [reduce, games.length]);
+  }, [rail, reduce, games.length]);
 
   return (
     // GSAP's pin wraps <section> in a "pin-spacer" div. Keeping that inside a
     // React-owned wrapper lets React unmount the page cleanly on navigation.
     <div>
-    <section ref={section} id="games" className="relative overflow-hidden py-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16">
+    <section ref={section} id="games" className={clsx("relative overflow-hidden py-24", rail && "lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:py-16")}>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="flex items-end justify-between gap-6">
           <div>
@@ -73,7 +78,7 @@ export function GamesRail({ games }: { games: RailGame[] }) {
               Pick your game
             </h2>
           </div>
-          <div className="hidden w-48 lg:block" aria-hidden>
+          <div className={clsx("hidden w-48", rail && "lg:block")} aria-hidden>
             <div className="h-px w-full bg-line">
               <div data-rail-progress className="h-px origin-left scale-x-0 bg-fg" />
             </div>
@@ -84,10 +89,15 @@ export function GamesRail({ games }: { games: RailGame[] }) {
 
       <div
         ref={track}
-        className="mx-auto mt-12 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:gap-4 sm:px-6 md:grid-cols-3 lg:mx-0 lg:flex lg:w-max lg:max-w-none lg:gap-6 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] lg:pr-24"
+        className={clsx(
+          "mx-auto mt-12 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:gap-4 sm:px-6 md:grid-cols-3",
+          rail
+            ? "lg:mx-0 lg:flex lg:w-max lg:max-w-none lg:gap-6 lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] lg:pr-24"
+            : "lg:grid-cols-4 lg:gap-6",
+        )}
       >
         {games.map((g, i) => (
-          <GameCard key={g.slug} game={g} index={i} />
+          <GameCard key={g.slug} game={g} index={i} rail={rail} />
         ))}
         {games.length === 0 ? <p className="col-span-full text-muted">No games are live yet — check back soon.</p> : null}
       </div>
@@ -96,7 +106,7 @@ export function GamesRail({ games }: { games: RailGame[] }) {
   );
 }
 
-function GameCard({ game, index }: { game: RailGame; index: number }) {
+function GameCard({ game, index, rail }: { game: RailGame; index: number; rail: boolean }) {
   const mx = useMotionValue(50);
   const my = useMotionValue(50);
   const rx = useSpring(0, { stiffness: 200, damping: 20 });
@@ -124,7 +134,7 @@ function GameCard({ game, index }: { game: RailGame; index: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: (index % 4) * 0.08 }}
-      className="[perspective:1000px] lg:w-[min(26vw,380px)] lg:shrink-0"
+      className={clsx("[perspective:1000px]", rail && "lg:w-[min(26vw,380px)] lg:shrink-0")}
     >
       <motion.div style={{ rotateX: rx, rotateY: ry }} className="will-change-transform">
         <Link
@@ -141,7 +151,7 @@ function GameCard({ game, index }: { game: RailGame; index: number }) {
               src={game.coverUrl}
               alt=""
               fill
-              sizes="(min-width: 1024px) 380px, (min-width: 768px) 33vw, 50vw"
+              sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.08]"
             />
           ) : null}

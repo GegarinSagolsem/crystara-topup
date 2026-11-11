@@ -21,9 +21,9 @@ const STORAGE_KEY = "sfx-enabled";
 
 function readPref(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "0"; // default ON
+    return localStorage.getItem(STORAGE_KEY) === "1"; // default OFF — opt in
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -127,9 +127,9 @@ class Engine {
 }
 
 export function SfxProvider({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const engine = useRef<Engine | null>(null);
-  const enabledRef = useRef(true);
+  const enabledRef = useRef(false);
 
   useEffect(() => {
     const pref = readPref();
