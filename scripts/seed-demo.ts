@@ -150,41 +150,44 @@ async function seedPromos(db: Db, ids: Record<string, string>) {
 
   const now = Date.now();
   const day = 86_400_000;
+  // The games' own official events (official publisher art). Real dates, India time:
+  // they drop off the store automatically once they end, so refresh this list each season.
+  const ist = (d: string) => new Date(`${d}T23:59:00+05:30`);
   await db.insert(events).values([
     {
-      title: "Starlight Diamond Rush",
-      summary: "+15% bonus diamonds on every Mobile Legends pack this weekend.",
-      imageUrl: "/images/events/diamond-rush.webp",
-      gameId: ids["mobile-legends"],
-      startsAt: new Date(now - day),
-      endsAt: new Date(now + 3 * day),
+      title: "Version 7.2: Hour of Ruin",
+      summary: "A new Snezhnaya region, Mitya and Valeriy banners, and The Great Defense event.",
+      imageUrl: "/images/banners/genshin-impact-wide.webp",
+      gameId: ids["genshin-impact"],
+      startsAt: new Date("2026-11-04T00:00:00+05:30"),
+      endsAt: ist("2026-12-15"),
       sortOrder: 0,
     },
     {
-      title: "Lantern Night",
-      summary: "Bonus Genesis Crystals on every Genshin Impact pack during the festival.",
-      imageUrl: "/images/events/lantern-festival.webp",
-      gameId: ids["genshin-impact"],
-      startsAt: new Date(now - day),
-      endsAt: new Date(now + 5 * day),
+      title: "ALL IN MLBB",
+      summary: "Mobile Legends turns 10. Layla's Stellar Gala and anniversary rewards in game.",
+      imageUrl: "/images/events/mlbb-all-in.webp",
+      gameId: ids["mobile-legends"],
+      startsAt: new Date("2026-10-09T00:00:00+05:30"),
+      endsAt: ist("2026-11-19"),
       sortOrder: 1,
     },
     {
-      title: "Booyah Arena",
-      summary: "+10% bonus diamonds on all Free Fire packs, today only.",
-      imageUrl: "/images/events/neon-arena.webp",
-      gameId: ids["free-fire"],
-      startsAt: new Date(now - day),
-      endsAt: new Date(now + 2 * day),
+      title: "Midnight Hunters",
+      summary: "The supernatural theme mode on Erangel in BGMI 4.6.",
+      imageUrl: "/images/events/bgmi-midnight-hunters.webp",
+      gameId: ids["bgmi"],
+      startsAt: new Date("2026-09-16T00:00:00+05:30"),
+      endsAt: ist("2026-11-16"),
       sortOrder: 2,
     },
     {
-      title: "Airdrop Week",
-      summary: "Extra UC on every BGMI pack until Sunday.",
-      imageUrl: "/images/events/airdrop.webp",
-      gameId: ids["bgmi"],
-      startsAt: new Date(now - day),
-      endsAt: new Date(now + 6 * day),
+      title: "Free Fire India Diwali",
+      summary: "Free Fire India is live, with a Diwali celebration in game.",
+      imageUrl: "/images/events/free-fire-india.webp",
+      gameId: ids["free-fire"],
+      startsAt: new Date("2026-10-28T00:00:00+05:30"),
+      endsAt: ist("2026-11-15"),
       sortOrder: 3,
     },
     {
